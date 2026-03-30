@@ -7,7 +7,7 @@ import ForgotPassword from "./pages/Auth/ForgotPassword.vue";
 import ResetPassword from "./pages/Auth/ResetPassword.vue";
 import VerifyEmail from "./pages/Auth/VerifyEmail.vue";
 import ConfirmPassword from "./pages/Auth/ConfirmPassword.vue";
-import Dashboard from "./pages/Dashboard.vue";
+import Dashboard from "./pages/User/Dashboard.vue";
 import NotFound from "./pages/NotFound.vue";
 
 const routes = [
