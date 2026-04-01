@@ -18,15 +18,15 @@ const loading = ref(false)
 const verifying = ref(false)
 
 onMounted(async () => {
-    // If we land on this page with a verify_url query parameter (from the email link),
-    // we need to call that backend URL to actually verify the email.
+    
     const verifyUrl = route.query.verify_url;
     if (verifyUrl) {
         verifying.value = true;
         try {
             await axiosClient.get(verifyUrl);
             await authStore.fetchUser();
-            router.push({ name: 'Dashboard' });
+            // Redirect 
+            router.push({ name: authStore.isAdmin ? 'AdminDashboard' : 'UserDashboard' });
         } catch (error) {
              errors.value = { general: 'Failed to verify email. The link may be expired or invalid.' }
              verifying.value = false;
@@ -65,12 +65,12 @@ async function resend() {
 
                 <div class="bg-white/95 backdrop-blur-xl py-8 px-4 shadow-[0_8px_30px_rgb(0,0,0,0.12)] sm:rounded-2xl sm:px-10 border border-white/20">
 
-                    <!-- Success banner -->
+                    <!-- Success  -->
                     <div v-if="status" class="mb-4 p-3 rounded-lg bg-green-50 border border-green-200 text-green-700 text-sm font-medium">
                         {{ status }}
                     </div>
 
-                    <!-- Error banner -->
+                    <!-- Error  -->
                     <div v-if="errors.general" class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
                         {{ errors.general }}
                     </div>

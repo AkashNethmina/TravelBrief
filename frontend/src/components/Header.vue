@@ -55,7 +55,7 @@ onUnmounted(() => {
 
                     <!-- Authenticated links -->
                     <template v-else>
-                        <RouterLink to="/dashboard" class="text-sm font-medium transition-colors hover:text-primary" :class="isScrolled ? 'text-slate-700' : 'text-white hover:text-primary drop-shadow-sm'">
+                        <RouterLink :to="authStore.isAdmin ? '/admin/dashboard' : '/user/dashboard'" class="text-sm font-medium transition-colors hover:text-primary" :class="isScrolled ? 'text-slate-700' : 'text-white hover:text-primary drop-shadow-sm'">
                             Dashboard
                         </RouterLink>
                         <span class="text-sm font-medium" :class="isScrolled ? 'text-slate-700' : 'text-white drop-shadow-sm'">
@@ -98,7 +98,7 @@ onUnmounted(() => {
 
                 <!-- Mobile Authenticated links -->
                 <template v-else>
-                    <RouterLink to="/dashboard" class="block pl-3 pr-4 py-3 border-l-4 border-transparent text-base font-medium text-slate-600 hover:text-secondary hover:bg-slate-50 hover:border-slate-300 transition-colors">
+                    <RouterLink :to="authStore.isAdmin ? '/admin/dashboard' : '/user/dashboard'" class="block pl-3 pr-4 py-3 border-l-4 border-transparent text-base font-medium text-slate-600 hover:text-secondary hover:bg-slate-50 hover:border-slate-300 transition-colors">
                         Dashboard
                     </RouterLink>
                     <div class="pl-3 pr-4 py-3 border-l-4 border-transparent text-base font-medium text-slate-600">

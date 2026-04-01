@@ -7,6 +7,7 @@ export const useAuthStore = defineStore('auth', () => {
     const user = ref(null)
 
     const isAuthenticated = computed(() => !!user.value)
+    const isAdmin = computed(() => !!user.value?.is_admin)
 
     async function fetchUser() {
         try {
@@ -27,5 +28,5 @@ export const useAuthStore = defineStore('auth', () => {
         router.push({ name: 'Login' })
     }
 
-    return { user, isAuthenticated, fetchUser, logout }
+    return { user, isAuthenticated, isAdmin, fetchUser, logout }
 })
