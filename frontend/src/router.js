@@ -9,6 +9,7 @@ import VerifyEmail from "./pages/Auth/VerifyEmail.vue";
 import ConfirmPassword from "./pages/Auth/ConfirmPassword.vue";
 import UserDashboard from "./pages/User/Dashboard.vue";
 import AdminDashboard from "./pages/Admin/Dashboard.vue";
+import AdminCategories from "./pages/Admin/Categories.vue";
 import NotFound from "./pages/NotFound.vue";
 
 const routes = [
@@ -27,13 +28,19 @@ const routes = [
         path: '/user/dashboard',
         name: 'UserDashboard',
         component: UserDashboard,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, requiresVerified: true }
     },
     {
         path: '/admin/dashboard',
         name: 'AdminDashboard',
         component: AdminDashboard,
-        meta: { requiresAuth: true, requiresAdmin: true }
+        meta: { requiresAuth: true, requiresVerified: true, requiresAdmin: true }
+    },
+    {
+        path: '/admin/categories',
+        name: 'AdminCategories',
+        component: AdminCategories,
+        meta: { requiresAuth: true, requiresVerified: true, requiresAdmin: true }
     },
     {
         path: '/login',
@@ -87,12 +94,16 @@ router.beforeEach((to, from, next) => {
         const authStore = useAuthStore()
 
         if (to.meta.requiresGuest && authStore.isAuthenticated) {
-
+            if (!authStore.isVerified) return next({ name: 'VerifyEmail' })
             return next({ name: authStore.isAdmin ? 'AdminDashboard' : 'UserDashboard' })
         }
 
         if (to.meta.requiresAuth && !authStore.isAuthenticated) {
             return next({ name: 'Login' })
+        }
+
+        if (to.meta.requiresVerified && authStore.isAuthenticated && !authStore.isVerified) {
+            return next({ name: 'VerifyEmail' })
         }
 
         if (to.meta.requiresAdmin && !authStore.isAdmin) {

@@ -8,6 +8,7 @@ export const useAuthStore = defineStore('auth', () => {
 
     const isAuthenticated = computed(() => !!user.value)
     const isAdmin = computed(() => !!user.value?.is_admin)
+    const isVerified = computed(() => !!user.value?.email_verified_at)
 
     async function fetchUser() {
         try {
@@ -22,11 +23,11 @@ export const useAuthStore = defineStore('auth', () => {
         try {
             await axiosClient.post('/logout')
         } catch {
-            // proceed regardless
+
         }
         user.value = null
         router.push({ name: 'Login' })
     }
 
-    return { user, isAuthenticated, isAdmin, fetchUser, logout }
+    return { user, isAuthenticated, isAdmin, isVerified, fetchUser, logout }
 })

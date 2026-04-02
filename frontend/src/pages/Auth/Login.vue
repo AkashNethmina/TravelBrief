@@ -31,7 +31,13 @@ async function submit() {
         await axiosClient.get("/sanctum/csrf-cookie")
         await axiosClient.post("/login", { ...data.value, remember: remember.value })
         await authStore.fetchUser()
-        router.push({ name: 'Dashboard' })
+
+        // Redirect unverified users to the email verification page
+        if (!authStore.isVerified) {
+            return router.push({ name: 'VerifyEmail' })
+        }
+
+        router.push({ name: authStore.isAdmin ? 'AdminDashboard' : 'UserDashboard' })
     } catch (err) {
         if (err.response?.status === 422) {
             errors.value = err.response.data.errors ?? {}
