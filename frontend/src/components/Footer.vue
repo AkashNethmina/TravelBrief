@@ -7,13 +7,14 @@ import ApplicationLogo from './ApplicationLogo.vue';
     <footer class="bg-secondary text-white/80 pt-16 pb-8 border-t border-white/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-8 lg:gap-12 mb-12">
+
                 <!-- Brand Column -->
                 <div class="col-span-1 md:col-span-1 lg:col-span-1">
                     <RouterLink to="/" class="flex items-center gap-2 mb-6 group inline-flex">
                         <ApplicationLogo class="block h-8 w-auto fill-primary transition-transform duration-300 group-hover:scale-110" />
                     </RouterLink>
                     <p class="text-sm leading-relaxed mb-6 max-w-xs">
-                        Discover the extraordinary with curated travel experiences tailored just for you. Your next adventure starts here.
+                        Your local guide to the best attractions within 25&nbsp;km of Hatharaliyadda. Plan a realistic, enjoyable one-day trip with ease.
                     </p>
                     <div class="flex space-x-4">
                         <a href="#" class="text-white/60 hover:text-primary transition-colors hover:-translate-y-1 transform duration-200">
@@ -37,44 +38,93 @@ import ApplicationLogo from './ApplicationLogo.vue';
                     </div>
                 </div>
 
-                <!-- Destinations -->
+                <!-- Explore -->
                 <div>
-                    <h3 class="text-sm font-semibold text-white tracking-wider uppercase mb-5">Top Destinations</h3>
+                    <h3 class="text-sm font-semibold text-white tracking-wider uppercase mb-5">Explore</h3>
                     <ul class="space-y-3">
-                        <li><a href="#" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">Bali, Indonesia</a></li>
-                        <li><a href="#" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">Swiss Alps</a></li>
-                        <li><a href="#" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">Maldives</a></li>
-                        <li><a href="#" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">Kyoto, Japan</a></li>
+                        <li>
+                            <RouterLink to="/destinations" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">
+                                All Attractions
+                            </RouterLink>
+                        </li>
+                        <li>
+                            <RouterLink :to="{ name: 'Destinations', query: { category: 'nature' } }" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">
+                                Nature Sites
+                            </RouterLink>
+                        </li>
+                        <li>
+                            <RouterLink :to="{ name: 'Destinations', query: { category: 'wildlife' } }" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">
+                                Wildlife
+                            </RouterLink>
+                        </li>
+                        <li>
+                            <RouterLink :to="{ name: 'Destinations', query: { category: 'history' } }" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">
+                                Historical Sites
+                            </RouterLink>
+                        </li>
+                        <li>
+                            <RouterLink :to="{ name: 'Destinations', query: { category: 'religious' } }" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">
+                                Religious Sites
+                            </RouterLink>
+                        </li>
                     </ul>
                 </div>
 
-                <!-- Company -->
+                <!-- Plan -->
                 <div>
-                    <h3 class="text-sm font-semibold text-white tracking-wider uppercase mb-5">Company</h3>
+                    <h3 class="text-sm font-semibold text-white tracking-wider uppercase mb-5">Plan Your Trip</h3>
                     <ul class="space-y-3">
-                        <li><a href="#" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">About Us</a></li>
-                        <li><a href="#" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">Careers</a></li>
-                        <li><a href="#" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">Travel Guides</a></li>
-                        <li><a href="#" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">Contact</a></li>
+                        <li>
+                            <RouterLink to="/itinerary" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">
+                                Build Itinerary
+                            </RouterLink>
+                        </li>
+                        <li>
+                            <RouterLink to="/map" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">
+                                Map View
+                            </RouterLink>
+                        </li>
+                        <li>
+                            <RouterLink to="/signup" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">
+                                Create Account
+                            </RouterLink>
+                        </li>
+                        <li>
+                            <RouterLink to="/login" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">
+                                Sign In
+                            </RouterLink>
+                        </li>
                     </ul>
                 </div>
 
-                <!-- Newsletter -->
+                <!-- Location Info -->
                 <div>
-                    <h3 class="text-sm font-semibold text-white tracking-wider uppercase mb-5">Subscribe</h3>
-                    <p class="text-sm mb-4">Get the latest news and offers straight to your inbox.</p>
-                    <form class="mt-2 flex sm:max-w-md">
-                        <label for="email-address" class="sr-only">Email address</label>
-                        <input id="email-address" type="email" autocomplete="email" required class="w-full min-w-0 appearance-none rounded-l-md border-0 bg-white/10 px-4 py-2 text-base text-white placeholder-white/50 focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white/20 transition-colors" placeholder="Enter your email" />
-                        <div class="mt-0 flex-shrink-0">
-                            <button type="submit" class="flex w-full items-center justify-center rounded-r-md border border-transparent bg-primary px-4 py-2 text-base font-semibold text-secondary hover:bg-[#00d652] transition-colors h-full focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-secondary">
-                                Subscribe
-                            </button>
-                        </div>
-                    </form>
+                    <h3 class="text-sm font-semibold text-white tracking-wider uppercase mb-5">About the Area</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <svg class="w-4 h-4 text-primary flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span class="text-sm">Hatharaliyadda, Kandy District, Sri Lanka</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <svg class="w-4 h-4 text-primary flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                            </svg>
+                            <span class="text-sm">10 curated attractions within a 25&nbsp;km radius</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <svg class="w-4 h-4 text-primary flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span class="text-sm">Designed for realistic one-day trip planning</span>
+                        </li>
+                    </ul>
                 </div>
+
             </div>
-            
+
             <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-xs">
                 <p>&copy; 2026 TravelBrief. All rights reserved.</p>
                 <div class="flex space-x-6 mt-4 md:mt-0">

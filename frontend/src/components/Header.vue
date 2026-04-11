@@ -42,8 +42,8 @@ onUnmounted(() => {
                 <!-- Desktop Navigation -->
                 <nav class="hidden md:flex space-x-8 items-center">
                     <RouterLink to="/" class="text-sm font-medium transition-colors hover:text-primary" :class="isScrolled ? 'text-slate-700' : 'text-white hover:text-primary drop-shadow-sm'">Home</RouterLink>
-                    <a href="#destinations" class="text-sm font-medium transition-colors hover:text-primary" :class="isScrolled ? 'text-slate-700' : 'text-white hover:text-primary drop-shadow-sm'">Destinations</a>
-                    <a href="#about" class="text-sm font-medium transition-colors hover:text-primary" :class="isScrolled ? 'text-slate-700' : 'text-white hover:text-primary drop-shadow-sm'">About Us</a>
+                    <a href="/#destinations" class="text-sm font-medium transition-colors hover:text-primary" :class="isScrolled ? 'text-slate-700' : 'text-white hover:text-primary drop-shadow-sm'">Destinations</a>
+                    <a href="/#about" class="text-sm font-medium transition-colors hover:text-primary" :class="isScrolled ? 'text-slate-700' : 'text-white hover:text-primary drop-shadow-sm'">About Us</a>
 
                     <!-- Guest links -->
                     <template v-if="!authStore.isAuthenticated">
@@ -83,8 +83,8 @@ onUnmounted(() => {
         <div :class="{ 'block': isMobileMenuOpen, 'hidden': !isMobileMenuOpen }" class="md:hidden bg-white/95 backdrop-blur-md absolute w-full shadow-lg border-t border-slate-100 transition-all">
             <div class="pt-2 pb-4 space-y-1">
                 <RouterLink to="/" class="block pl-3 pr-4 py-3 border-l-4 border-primary text-base font-medium text-secondary bg-primary/10">Home</RouterLink>
-                <a href="#destinations" class="block pl-3 pr-4 py-3 border-l-4 border-transparent text-base font-medium text-slate-600 hover:text-secondary hover:bg-slate-50 hover:border-slate-300 transition-colors">Destinations</a>
-                <a href="#about" class="block pl-3 pr-4 py-3 border-l-4 border-transparent text-base font-medium text-slate-600 hover:text-secondary hover:bg-slate-50 hover:border-slate-300 transition-colors">About Us</a>
+                <a href="/#destinations" class="block pl-3 pr-4 py-3 border-l-4 border-transparent text-base font-medium text-slate-600 hover:text-secondary hover:bg-slate-50 hover:border-slate-300 transition-colors">Destinations</a>
+                <a href="/#about" class="block pl-3 pr-4 py-3 border-l-4 border-transparent text-base font-medium text-slate-600 hover:text-secondary hover:bg-slate-50 hover:border-slate-300 transition-colors">About Us</a>
 
                 <!-- Mobile Guest links -->
                 <template v-if="!authStore.isAuthenticated">

@@ -5,12 +5,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Place extends Model
 {
     protected $fillable = [
         'category_id',
         'name',
+        'slug',
         'description',
         'distance_km',
         'latitude',
@@ -21,21 +24,50 @@ class Place extends Model
         'trail_difficulty',
         'photography_rules',
         'travel_tips',
-        'thumbnail_url',
+        'thumbnail_path',
     ];
+
+    protected $appends = ['thumbnail_url'];
 
     protected $casts = [
         'distance_km' => 'decimal:2',
-        'latitude'    => 'decimal:7',
-        'longitude'   => 'decimal:7',
+        'latitude' => 'decimal:7',
+        'longitude' => 'decimal:7',
     ];
 
+    protected static function booted(): void
+    {
+        static::saving(function (Place $place) {
+            if (empty($place->slug) || $place->isDirty('name')) {
+                $base = Str::slug($place->name);
+                $slug = $base;
+                $count = 1;
+
+                while (
+                    static::where('slug', $slug)
+                        ->when($place->exists, fn($q) => $q->where('id', '!=', $place->id))
+                        ->exists()
+                ) {
+                    $slug = "{$base}-{$count}";
+                    $count++;
+                }
+
+                $place->slug = $slug;
+            }
+        });
+    }
+
+    public function getThumbnailUrlAttribute(): ?string
+    {
+        return $this->thumbnail_path
+            ? Storage::disk('public')->url($this->thumbnail_path)
+            : null;
+    }
 
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
-
 
     public function itineraries(): HasMany
     {
@@ -47,7 +79,6 @@ class Place extends Model
         return $this->hasMany(PlaceImage::class)->orderBy('sort_order');
     }
 
-
     public function scopeByCategory($query, $categoryName): \Illuminate\Database\Eloquent\Builder
     {
         return $query->whereHas('category', function ($q) use ($categoryName) {
@@ -57,12 +88,12 @@ class Place extends Model
 
     public function requiresDressCode(): bool
     {
-        return ! empty($this->dress_code);
+        return !empty($this->dress_code);
     }
 
     public function hasTrailDifficulty(): bool
     {
-        return ! empty($this->trail_difficulty);
+        return !empty($this->trail_difficulty);
     }
 
     public function allImages(): \Illuminate\Support\Collection
@@ -73,8 +104,8 @@ class Place extends Model
 
         $gallery = $this->images->map(fn($img) => [
             'image_url' => $img->image_url,
-            'caption'   => $img->caption,
-            'is_main'   => false,
+            'caption' => $img->caption,
+            'is_main' => false,
         ]);
 
         return $main->concat($gallery);

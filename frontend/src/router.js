@@ -10,6 +10,9 @@ import ConfirmPassword from "./pages/Auth/ConfirmPassword.vue";
 import UserDashboard from "./pages/User/Dashboard.vue";
 import AdminDashboard from "./pages/Admin/Dashboard.vue";
 import AdminCategories from "./pages/Admin/Categories.vue";
+import AdminPlaces from "./pages/Admin/Places.vue";
+import Destinations from "./pages/Destinations.vue";
+import DestinationDetail from "./pages/DestinationDetail.vue";
 import NotFound from "./pages/NotFound.vue";
 
 const routes = [
@@ -18,6 +21,8 @@ const routes = [
         component: DefaultLayout,
         children: [
             { path: '/', name: 'Home', component: Home },
+            { path: '/destinations', name: 'Destinations', component: Destinations },
+            { path: '/destinations/:slug', name: 'DestinationDetail', component: DestinationDetail },
         ]
     },
     {
@@ -40,6 +45,12 @@ const routes = [
         path: '/admin/categories',
         name: 'AdminCategories',
         component: AdminCategories,
+        meta: { requiresAuth: true, requiresVerified: true, requiresAdmin: true }
+    },
+    {
+        path: '/admin/places',
+        name: 'AdminPlaces',
+        component: AdminPlaces,
         meta: { requiresAuth: true, requiresVerified: true, requiresAdmin: true }
     },
     {
