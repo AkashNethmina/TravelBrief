@@ -13,6 +13,7 @@ import AdminCategories from "./pages/Admin/Categories.vue";
 import AdminPlaces from "./pages/Admin/Places.vue";
 import Destinations from "./pages/Destinations.vue";
 import DestinationDetail from "./pages/DestinationDetail.vue";
+import ItineraryBuilder from "./pages/ItineraryBuilder.vue";
 import NotFound from "./pages/NotFound.vue";
 
 const routes = [
@@ -23,6 +24,7 @@ const routes = [
             { path: '/', name: 'Home', component: Home },
             { path: '/destinations', name: 'Destinations', component: Destinations },
             { path: '/destinations/:slug', name: 'DestinationDetail', component: DestinationDetail },
+            { path: '/plan-my-day', name: 'ItineraryBuilder', component: ItineraryBuilder },
         ]
     },
     {

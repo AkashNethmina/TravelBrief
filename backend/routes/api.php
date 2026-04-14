@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\PlaceController as AdminPlaceController;
 use App\Http\Controllers\Admin\PlaceImageController as AdminPlaceImageController;
+use App\Http\Controllers\Api\ItineraryAiController;
 use App\Http\Controllers\Public\PlaceController as PublicPlaceController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use Illuminate\Http\Request;
@@ -15,6 +16,13 @@ Route::prefix('destinations')->group(function () {
     Route::get('/featured', [PublicPlaceController::class, 'featured']);
     Route::get('/{place:slug}', [PublicPlaceController::class, 'show']);
 });
+
+// AI Itinerary — guest access (generate only, no DB save)
+Route::post('/itinerary/generate', [ItineraryAiController::class, 'generate']);
+
+// AI Itinerary — authenticated (generate and save to database)
+Route::middleware('auth:sanctum')
+    ->post('/itinerary/generate/save', [ItineraryAiController::class, 'generate']);
 
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/user', fn(Request $request) => $request->user());
