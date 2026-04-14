@@ -71,6 +71,29 @@ const whyPoints = [
     'Accurate, up-to-date local travel data',
     'Simple interface suitable for all types of travellers',
 ];
+
+const categories = [
+                {
+                    label: 'Nature',
+                    sub: 'Forests, waterfalls & viewpoints',
+                    icon: 'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
+                },
+                {
+                    label: 'Wildlife',
+                    sub: 'Reserves & animal sanctuaries',
+                    icon: 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z'
+                },
+                {
+                    label: 'History',
+                    sub: 'Ancient ruins & landmarks',
+                    icon: 'M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z'
+                },
+                {
+                    label: 'Religious',
+                    sub: 'Temples, shrines & sacred sites',
+                    icon: 'M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z'
+                },
+            ];
 </script>
 
 <template>
@@ -112,7 +135,7 @@ const whyPoints = [
                     <a href="#destinations" class="px-8 py-4 w-full sm:w-auto text-center rounded-full bg-primary text-secondary font-bold text-lg hover:bg-[#00d652] hover:shadow-[0_0_20px_rgba(0,235,91,0.4)] hover:-translate-y-1 transition-all duration-300">
                         Explore Places
                     </a>
-                    <RouterLink to="/itinerary" class="px-8 py-4 w-full sm:w-auto text-center rounded-full bg-white/5 backdrop-blur-md border border-white/30 text-white font-bold text-lg hover:bg-white/20 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                    <RouterLink to="/plan-my-day" class="px-8 py-4 w-full sm:w-auto text-center rounded-full bg-white/5 backdrop-blur-md border border-white/30 text-white font-bold text-lg hover:bg-white/20 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                         Build Your Day Plan
                     </RouterLink>
                 </div>
@@ -240,6 +263,106 @@ const whyPoints = [
                 </div>
             </div>
         </section>
+
+        <section id="about" class="py-24 bg-white relative overflow-hidden">
+ 
+        <!-- Decorative background blobs -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-primary/5 rounded-full blur-3xl pointer-events-none"></div>
+ 
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+ 
+            <!-- Section label + heading -->
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-primary font-semibold tracking-wider uppercase text-sm mb-2">About the Project</h2>
+                <h3 class="text-3xl md:text-4xl font-bold text-secondary mb-5 leading-tight">
+                    What Is TravelBrief?
+                </h3>
+                <p class="text-slate-600 text-lg leading-relaxed">
+                    TravelBrief is a web-based local tourism information and day-trip planning system built for the Hatharaliyadda area in Sri Lanka's Kandy District. It was developed to solve a real problem — the lack of a single, reliable source of travel information for visitors to this region.
+                </p>
+            </div>
+ 
+            <!-- Two-column layout: story + image -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center mb-20">
+ 
+                <!-- Left: Story text -->
+                <div class="space-y-6 text-slate-600 text-base leading-relaxed">
+                    <p>
+                        Hatharaliyadda is home to a rich mix of natural landscapes, wildlife, historic landmarks, and sacred religious sites. Yet for most visitors, finding accurate, up-to-date information about these places — including opening hours, entry fees, dress requirements, and travel tips — meant searching across multiple unreliable sources.
+                    </p>
+                    <p>
+                        TravelBrief was built to change that. The platform brings together <strong class="text-secondary font-semibold">10 carefully curated attractions</strong> within a <strong class="text-secondary font-semibold">25&nbsp;km radius</strong> of Hatharaliyadda, presenting everything a traveller needs in one clean, easy-to-use interface.
+                    </p>
+                    <p>
+                        Beyond simply listing places, TravelBrief helps you <strong class="text-secondary font-semibold">plan a complete one-day itinerary</strong> — selecting attractions that interest you, understanding how long each visit takes, and generating a realistic schedule you can actually follow.
+                    </p>
+ 
+                    <!-- Inline stat row -->
+                    <div class="grid grid-cols-3 gap-4 pt-4">
+                        <div class="text-center bg-slate-50 rounded-2xl py-5 px-3 border border-slate-100">
+                            <p class="text-3xl font-extrabold text-secondary">10</p>
+                            <p class="text-xs text-slate-500 mt-1 font-medium">Local Attractions</p>
+                        </div>
+                        <div class="text-center bg-slate-50 rounded-2xl py-5 px-3 border border-slate-100">
+                            <p class="text-3xl font-extrabold text-secondary">25<span class="text-lg">km</span></p>
+                            <p class="text-xs text-slate-500 mt-1 font-medium">Coverage Radius</p>
+                        </div>
+                        <div class="text-center bg-slate-50 rounded-2xl py-5 px-3 border border-slate-100">
+                            <p class="text-3xl font-extrabold text-secondary">4</p>
+                            <p class="text-xs text-slate-500 mt-1 font-medium">Place Categories</p>
+                        </div>
+                    </div>
+                </div>
+ 
+                <!-- Right: Image with overlay badge -->
+                <div class="relative">
+                    <div class="absolute inset-0 bg-primary/15 rounded-3xl transform -rotate-2 scale-105"></div>
+                    <img
+                        src="https://images.unsplash.com/photo-1586348943529-beaae6c28db9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                        alt="Scenic view near Hatharaliyadda"
+                        class="relative rounded-3xl shadow-2xl z-10 w-full object-cover h-[420px]"
+                    />
+                    <!-- Floating label -->
+                    <div class="absolute -bottom-5 -right-5 bg-white px-5 py-4 rounded-2xl shadow-xl z-20 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-secondary font-bold text-sm">Hatharaliyadda</p>
+                            <p class="text-slate-500 text-xs">Kandy District, Sri Lanka</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+ 
+            <!-- Categories strip -->
+            <div class="border-t border-slate-100 pt-16">
+                <p class="text-center text-sm font-semibold text-slate-400 uppercase tracking-widest mb-10">Browse by Category</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+                    <div
+                        v-for="cat in categories"
+                        :key="cat.label"
+                        class="group flex flex-col items-center gap-3 p-6 rounded-2xl bg-slate-50 border border-slate-100 hover:border-primary/30 hover:bg-primary/5 transition-all duration-300 cursor-pointer hover:-translate-y-1"
+                    >
+                        <div class="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center group-hover:bg-primary/10 transition-colors border border-slate-100">
+                            <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" :d="cat.icon" />
+                            </svg>
+                        </div>
+                        <div class="text-center">
+                            <p class="font-bold text-secondary text-sm group-hover:text-primary transition-colors">{{ cat.label }}</p>
+                            <p class="text-slate-400 text-xs mt-0.5">{{ cat.sub }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+ 
+        </div>
+    </section>
 
         <section class="py-24 bg-white border-y border-slate-100">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
