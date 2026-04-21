@@ -1,14 +1,16 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import GuestLayout from '@/Layouts/GuestLayout.vue'
 import { useItineraryAi } from '@/composables/useItineraryAi'
 import { useAuthStore } from '@/stores/auth'
 import axiosClient from '@/axios'
 
-// ── Auth ─────────────────────────────────────────────────────────────────────
+//Auth
 const authStore = useAuthStore()
+const router    = useRouter()
 
-// ── Places list ───────────────────────────────────────────────────────────────
+//Places list
 const places        = ref([])
 const placesLoading = ref(true)
 const placesError   = ref(null)
@@ -24,7 +26,7 @@ onMounted(async () => {
     }
 })
 
-// ── Composable ────────────────────────────────────────────────────────────────
+//Composable
 const {
     selectedPlaceIds,
     startTime,
@@ -38,7 +40,7 @@ const {
     reset,
 } = useItineraryAi()
 
-// ── Derived ───────────────────────────────────────────────────────────────────
+//Derived
 const isSelected  = (id) => selectedPlaceIds.value.includes(id)
 const canGenerate = computed(() => selectedPlaceIds.value.length > 0 && !loading.value)
 
@@ -47,7 +49,7 @@ const hasFeasibilityWarning = computed(() => {
     return note && note !== 'null' && note.trim() !== ''
 })
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+//Helpers
 const categoryColors = {
     'Nature/Adventure': { bg: '#dcfce7', text: '#15803d' },
     'Wildlife':         { bg: '#dbeafe', text: '#1d4ed8' },
@@ -71,24 +73,33 @@ function fallbackImage(e) {
     e.target.nextElementSibling?.classList.remove('hidden')
 }
 
-// ── Save for logged-in users ──────────────────────────────────────────────────
+//Save for logged-in users
 const saveLoading = ref(false)
-const saveSuccess = ref(false)
+const saveError   = ref(null)
 
 async function handleSave() {
+    if (!itinerary.value) return
     saveLoading.value = true
-    saveSuccess.value = false
-    await generateItinerary(true)
-    if (!error.value) saveSuccess.value = true
-    saveLoading.value = false
+    saveError.value   = null
+
+    try {
+        await axiosClient.post('/api/user/itineraries', {
+            plan_name:  itinerary.value.itinerary_title,
+            place_ids:  selectedPlaceIds.value,
+            start_time: startTime.value,
+            ai_result:  itinerary.value,
+        })
+    
+        router.push({ name: 'UserItineraries' })
+    } catch (err) {
+        saveError.value = err.response?.data?.message ?? 'Could not save. Please try again.'
+        saveLoading.value = false
+    }
 }
 </script>
 
 <template>
     <GuestLayout>
-        <!-- ═══════════════════════════════════════════════════════════
-             HERO BANNER
-        ════════════════════════════════════════════════════════════ -->
         <div class="relative h-64 md:h-80 flex items-end overflow-hidden">
             <div class="absolute inset-0 z-0">
                 <img
@@ -108,18 +119,10 @@ async function handleSave() {
             </div>
         </div>
 
-        <!-- ═══════════════════════════════════════════════════════════
-             MAIN LAYOUT
-        ════════════════════════════════════════════════════════════ -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
 
-                <!-- ─────────────────────────────────────────────────
-                     LEFT / TOP COLUMN — Selector + Preferences
-                ────────────────────────────────────────────────── -->
                 <div class="lg:col-span-1 flex flex-col gap-8">
-
-                    <!-- SECTION A — Place Selector Panel -->
                     <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                         <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
                             <div>
@@ -141,17 +144,14 @@ async function handleSave() {
                             </div>
                         </div>
 
-                        <!-- Loading skeletons -->
                         <div v-if="placesLoading" class="p-3 space-y-2">
                             <div v-for="i in 5" :key="i" class="h-16 bg-slate-100 rounded-xl animate-pulse"></div>
                         </div>
 
-                        <!-- Error -->
                         <div v-else-if="placesError" class="p-5 text-sm text-red-600">
                             {{ placesError }}
                         </div>
 
-                        <!-- Place cards -->
                         <div v-else class="p-3 space-y-2 max-h-[520px] overflow-y-auto scrollbar-thin">
                             <button
                                 v-for="place in places"
@@ -163,7 +163,6 @@ async function handleSave() {
                                     : 'border-transparent bg-slate-50 hover:bg-slate-100 hover:border-slate-200'"
                                 :id="`place-card-${place.id}`"
                             >
-                                <!-- Thumbnail -->
                                 <div class="relative w-14 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-slate-200">
                                     <img
                                         v-if="place.thumbnail_url"
@@ -180,7 +179,6 @@ async function handleSave() {
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                         </svg>
                                     </div>
-                                    <!-- Checkmark overlay -->
                                     <Transition name="check-fade">
                                         <div
                                             v-if="isSelected(place.id)"
@@ -192,8 +190,6 @@ async function handleSave() {
                                         </div>
                                     </Transition>
                                 </div>
-
-                                <!-- Info -->
                                 <div class="flex-grow min-w-0">
                                     <p class="text-sm font-semibold text-slate-800 leading-snug truncate">{{ place.name }}</p>
                                     <div class="flex items-center gap-2 mt-1">
@@ -213,7 +209,6 @@ async function handleSave() {
                                     </div>
                                 </div>
 
-                                <!-- Indicator dot -->
                                 <div
                                     class="w-4 h-4 rounded-full border-2 flex-shrink-0 transition-all duration-200"
                                     :class="isSelected(place.id)
@@ -224,11 +219,9 @@ async function handleSave() {
                         </div>
                     </div>
 
-                    <!-- SECTION B — Preferences Panel -->
                     <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 space-y-5">
                         <h2 class="text-base font-bold text-slate-800">Trip Preferences</h2>
 
-                        <!-- Start time -->
                         <div>
                             <label for="start-time" class="block text-sm font-medium text-slate-600 mb-1.5">
                                 What time do you want to start?
@@ -241,7 +234,6 @@ async function handleSave() {
                             />
                         </div>
 
-                        <!-- Preferences textarea -->
                         <div>
                             <label for="preferences" class="block text-sm font-medium text-slate-600 mb-1.5">
                                 Any preferences? <span class="text-slate-400 font-normal">(optional)</span>
@@ -255,7 +247,6 @@ async function handleSave() {
                             ></textarea>
                         </div>
 
-                        <!-- SECTION C — Generate Button -->
                         <button
                             id="generate-itinerary-btn"
                             @click="generateItinerary(false)"
@@ -274,14 +265,12 @@ async function handleSave() {
                             </template>
                             <template v-else>
                                 <span>Generate My Day Plan</span>
-                                <!-- Sparkle icon -->
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3l1.5 4.5L11 9l-4.5 1.5L5 15l-1.5-4.5L-1 9l4.5-1.5L5 3zM19 11l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3z"/>
                                 </svg>
                             </template>
                         </button>
 
-                        <!-- CASE D — inline hint when no places are selected -->
                         <Transition name="fade">
                             <p
                                 v-if="selectedPlaceIds.length === 0 && !loading"
@@ -298,7 +287,7 @@ async function handleSave() {
                             v-if="error"
                             class="flex items-start gap-2 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm"
                         >
-                            <!-- Warning icon -->
+                          
                             <svg class="w-4 h-4 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
                             </svg>
@@ -307,18 +296,15 @@ async function handleSave() {
                     </div>
                 </div>
 
-                <!-- ─────────────────────────────────────────────────
-                     RIGHT / BOTTOM COLUMN — Itinerary Display
-                ────────────────────────────────────────────────── -->
                 <div class="lg:col-span-2">
 
-                    <!-- Empty state -->
+                 
                     <Transition name="fade">
                         <div
                             v-if="!itinerary && !loading"
                             class="h-full min-h-[400px] flex flex-col items-center justify-center text-center rounded-2xl border-2 border-dashed border-slate-200 bg-white/60 p-10 relative overflow-hidden"
                         >
-                            <!-- Grid background -->
+                       
                             <div class="absolute inset-0 text-slate-200 opacity-60">
                                 <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
                                     <defs>
@@ -331,7 +317,7 @@ async function handleSave() {
                             </div>
 
                             <div class="relative z-10 w-20 h-20 rounded-2xl bg-gradient-to-br from-[#00ed64]/20 to-[#00ed64]/5 flex items-center justify-center mb-5 shadow-inner">
-                                <!-- Map icon -->
+                             
                                 <svg class="w-9 h-9 text-[#00a842]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                                 </svg>
@@ -344,7 +330,7 @@ async function handleSave() {
                         </div>
                     </Transition>
 
-                    <!-- ── Loading skeleton ── -->
+                
                     <div v-if="loading" class="bg-white rounded-2xl border border-slate-100 shadow-sm p-8 space-y-6">
                         <div class="space-y-3">
                             <div class="h-7 bg-slate-200 rounded-xl w-3/4 animate-pulse"></div>
@@ -364,11 +350,11 @@ async function handleSave() {
                         </div>
                     </div>
 
-                    <!-- SECTION D — Itinerary Display Card -->
+                 
                     <Transition name="slide-up">
                         <div v-if="itinerary && !loading" class="space-y-6" id="itinerary-result">
 
-                            <!-- Header card -->
+                          
                             <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                                 <div class="h-2 bg-gradient-to-r from-[#00ed64] via-[#00c853] to-[#00a842]"></div>
                                 <div class="p-6 sm:p-8">
@@ -381,14 +367,14 @@ async function handleSave() {
                                         </div>
                                         <div class="flex gap-2 flex-shrink-0 flex-wrap">
                                             <span class="text-xs bg-slate-100 text-slate-600 px-3 py-1.5 rounded-full font-medium flex items-center gap-1.5">
-                                                <!-- Clock icon -->
+                                             
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                                 </svg>
                                                 {{ itinerary.start_time }} – {{ itinerary.estimated_end_time }}
                                             </span>
                                             <span v-if="itinerary.total_driving_minutes" class="text-xs bg-blue-50 text-blue-700 px-3 py-1.5 rounded-full font-medium flex items-center gap-1.5">
-                                                <!-- Car icon -->
+                                           
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/>
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16H6l-2-6h15l-1 6zM5 10V7a1 1 0 011-1h2l2 3H5z"/>
@@ -400,12 +386,12 @@ async function handleSave() {
 
                                     <p class="mt-4 text-slate-600 leading-relaxed text-sm">{{ itinerary.summary }}</p>
 
-                                    <!-- Feasibility warning -->
+                                  
                                     <div
                                         v-if="hasFeasibilityWarning"
                                         class="mt-4 flex items-start gap-2.5 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3"
                                     >
-                                        <!-- Warning icon -->
+                                     
                                         <svg class="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
                                         </svg>
@@ -414,20 +400,19 @@ async function handleSave() {
                                 </div>
                             </div>
 
-                            <!-- Timeline card -->
                             <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8">
                                 <h3 class="text-base font-bold text-slate-800 mb-6">Day Timeline</h3>
 
                                 <div class="relative">
-                                    <!-- Vertical line -->
+
                                     <div class="absolute left-5 top-0 bottom-0 w-0.5 bg-slate-100"></div>
 
                                     <div class="space-y-0">
                                         <template v-for="(stop, idx) in itinerary.stops" :key="stop.order">
 
-                                            <!-- ── Regular stop ── -->
+
                                             <div class="relative flex gap-5 pb-8">
-                                                <!-- Dot -->
+                      
                                                 <div class="flex-shrink-0 flex flex-col items-center z-10">
                                                     <div
                                                         class="w-10 h-10 rounded-full border-4 border-white shadow-md flex items-center justify-center text-white text-xs font-bold"
@@ -437,15 +422,15 @@ async function handleSave() {
                                                     </div>
                                                 </div>
 
-                                                <!-- Content -->
+                             
                                                 <div class="flex-1 min-w-0 bg-slate-50 rounded-2xl p-4 border border-slate-100 hover:border-slate-200 hover:shadow-sm transition-all duration-200">
-                                                    <!-- Stop header -->
+
                                                     <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
                                                         <div class="flex-1 min-w-0">
                                                             <h4 class="font-bold text-slate-900 text-base leading-snug">{{ stop.place_name }}</h4>
                                                             <div class="flex items-center gap-2 mt-1 flex-wrap">
                                                                 <span class="text-xs font-semibold bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full flex items-center gap-1">
-                                                                    <!-- Clock icon -->
+                                                                 
                                                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                                                     </svg>
@@ -458,39 +443,36 @@ async function handleSave() {
                                                         </div>
                                                     </div>
 
-                                                    <!-- Highlights -->
+
                                                     <p class="text-sm text-slate-700 leading-relaxed mb-3">{{ stop.highlights }}</p>
 
-                                                    <!-- Practical tips -->
                                                     <div
                                                         v-if="stop.practical_tips"
                                                         class="flex gap-2.5 bg-blue-50 border border-blue-100 rounded-xl px-3.5 py-3 mb-3"
                                                     >
-                                                        <!-- Lightbulb icon -->
+                                                       
                                                         <svg class="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m1.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
                                                         </svg>
                                                         <p class="text-xs text-blue-800 leading-relaxed">{{ stop.practical_tips }}</p>
                                                     </div>
 
-                                                    <!-- Time-sensitive note -->
                                                     <div
                                                         v-if="stop.time_sensitive_note && stop.time_sensitive_note !== 'null'"
                                                         class="flex gap-2.5 bg-orange-50 border border-orange-200 rounded-xl px-3.5 py-3 mb-3"
                                                     >
-                                                        <!-- Alarm clock icon -->
+                                                       
                                                         <svg class="w-4 h-4 text-orange-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0zM6.343 4.343l-1.414-1.414M19.071 4.343l1.414-1.414"/>
                                                         </svg>
                                                         <p class="text-xs text-orange-800 font-medium leading-relaxed">{{ stop.time_sensitive_note }}</p>
                                                     </div>
 
-                                                    <!-- Photography note -->
                                                     <div
                                                         v-if="stop.photography_note && stop.photography_note !== 'null'"
                                                         class="flex gap-2.5 bg-purple-50 border border-purple-100 rounded-xl px-3.5 py-3 mb-3"
                                                     >
-                                                        <!-- Camera icon -->
+                                                 
                                                         <svg class="w-4 h-4 text-purple-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -498,12 +480,12 @@ async function handleSave() {
                                                         <p class="text-xs text-purple-800 leading-relaxed">{{ stop.photography_note }}</p>
                                                     </div>
 
-                                                    <!-- Travel note -->
+                                                    
                                                     <div
                                                         v-if="stop.travel_note && stop.travel_note !== ''"
                                                         class="flex gap-2 text-xs text-slate-400 items-start mt-2 pt-2 border-t border-slate-100"
                                                     >
-                                                        <!-- Car icon -->
+                                                      
                                                         <svg class="w-3.5 h-3.5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/>
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16H6l-2-6h15l-1 6zM5 10V7a1 1 0 011-1h2l2 3H5z"/>
@@ -513,7 +495,6 @@ async function handleSave() {
                                                 </div>
                                             </div>
 
-                                            <!-- ── Meal break node ── -->
                                             <div
                                                 v-if="itinerary.meal_break && idx === Math.floor(itinerary.stops.length / 2) - 1"
                                                 class="relative flex gap-5 pb-8"
@@ -521,7 +502,7 @@ async function handleSave() {
                                                 <div class="flex-shrink-0 z-10">
                                                     <div class="w-10 h-10 rounded-full border-4 border-white shadow-md flex items-center justify-center"
                                                          style="background:#fed7aa;">
-                                                        <!-- Fork & knife icon -->
+                                                      
                                                         <svg class="w-5 h-5 text-orange-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v6c0 1.657 1.343 3 3 3s3-1.343 3-3V3M6 12v9M15 3v18M19 3v4a2 2 0 01-2 2h-1v11"/>
                                                         </svg>
@@ -531,7 +512,7 @@ async function handleSave() {
                                                     <div class="flex items-center gap-2 mb-1.5 flex-wrap">
                                                         <h4 class="font-bold text-orange-900 text-sm">Lunch Break</h4>
                                                         <span class="text-xs font-semibold bg-orange-200 text-orange-800 px-2.5 py-1 rounded-full flex items-center gap-1">
-                                                            <!-- Clock icon -->
+                                                        
                                                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                                             </svg>
@@ -539,7 +520,7 @@ async function handleSave() {
                                                         </span>
                                                     </div>
                                                     <p class="text-sm text-orange-800 flex items-center gap-1.5">
-                                                        <!-- Location pin icon -->
+                                                       
                                                         <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -552,7 +533,7 @@ async function handleSave() {
 
                                         </template>
 
-                                        <!-- End marker -->
+                                    
                                         <div class="relative flex gap-5">
                                             <div class="flex-shrink-0 z-10">
                                                 <div class="w-10 h-10 rounded-full border-4 border-white shadow-md bg-slate-200 flex items-center justify-center">
@@ -571,12 +552,11 @@ async function handleSave() {
                                 </div>
                             </div>
 
-                            <!-- Closing tip card -->
                             <div
                                 v-if="itinerary.closing_tip"
                                 class="bg-gradient-to-br from-[#00ed64]/10 via-white to-[#00a842]/5 border border-[#00ed64]/30 rounded-2xl p-6 flex gap-4 shadow-sm"
                             >
-                                <!-- Sparkle / star icon -->
+
                                 <svg class="w-6 h-6 text-[#00a842] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
                                 </svg>
@@ -586,9 +566,8 @@ async function handleSave() {
                                 </div>
                             </div>
 
-                            <!-- Action buttons -->
                             <div class="flex flex-wrap gap-3 items-center">
-                                <!-- Save button — only for authenticated users -->
+                              
                                 <button
                                     v-if="authStore.isAuthenticated"
                                     id="save-itinerary-btn"
@@ -620,7 +599,6 @@ async function handleSave() {
                                     </template>
                                 </button>
 
-                                <!-- Start over -->
                                 <button
                                     id="start-over-btn"
                                     @click="reset"
@@ -646,12 +624,10 @@ async function handleSave() {
     100% { transform: scale(1.08); }
 }
 
-/* Scrollbar for place list */
 .scrollbar-thin::-webkit-scrollbar        { width: 4px; }
 .scrollbar-thin::-webkit-scrollbar-track  { background: #f8fafc; }
 .scrollbar-thin::-webkit-scrollbar-thumb  { background: #e2e8f0; border-radius: 2px; }
 
-/* Transitions */
 .fade-enter-active, .fade-leave-active       { transition: opacity 0.4s ease; }
 .fade-enter-from,  .fade-leave-to            { opacity: 0; }
 
@@ -663,6 +639,5 @@ async function handleSave() {
 .check-fade-leave-active { transition: opacity 0.15s ease; }
 .check-fade-leave-to     { opacity: 0; }
 
-/* Place card selected pulse */
 .place-card:focus { outline: none; }
 </style>

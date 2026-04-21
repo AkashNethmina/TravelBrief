@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\PlaceImageController as AdminPlaceImageController
 use App\Http\Controllers\Api\ItineraryAiController;
 use App\Http\Controllers\Public\PlaceController as PublicPlaceController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
+use App\Http\Controllers\User\ItineraryController as UserItineraryController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -17,12 +18,8 @@ Route::prefix('destinations')->group(function () {
     Route::get('/{place:slug}', [PublicPlaceController::class, 'show']);
 });
 
-// AI Itinerary — guest access (generate only, no DB save)
+// AI Itinerary — guest access (generate only, never saved to DB)
 Route::post('/itinerary/generate', [ItineraryAiController::class, 'generate']);
-
-// AI Itinerary — authenticated (generate and save to database)
-Route::middleware('auth:sanctum')
-    ->post('/itinerary/generate/save', [ItineraryAiController::class, 'generate']);
 
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/user', fn(Request $request) => $request->user());
@@ -30,6 +27,11 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::middleware(['verified'])->group(function () {
         // User dashboard
         Route::get('/user/dashboard', [UserDashboardController::class, 'index']);
+
+        // User itineraries (save, view, delete)
+        Route::post('/user/itineraries', [UserItineraryController::class, 'store']);
+        Route::get('/user/itineraries/{itinerary}', [UserItineraryController::class, 'show']);
+        Route::delete('/user/itineraries/{itinerary}', [UserItineraryController::class, 'destroy']);
 
         // Admin routes
         Route::middleware(['admin'])->group(function () {

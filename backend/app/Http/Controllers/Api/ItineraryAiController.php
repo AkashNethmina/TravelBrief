@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Itinerary;
 use App\Models\Place;
 use App\Http\Requests\GenerateItineraryRequest;
 use Illuminate\Http\JsonResponse;
@@ -12,43 +11,28 @@ use Illuminate\Support\Facades\Log;
 
 class ItineraryAiController extends Controller
 {
-    /**
-     * Generate a single-day AI itinerary for the selected places.
-     *
-     * POST /api/itinerary/generate
-     *
-     * Body parameters:
-     *   place_ids   array<int>  required  IDs of places in tourist-selected order
-     *   start_time  string      optional  e.g. "08:00"  (default "08:00")
-     *   preferences string      optional  e.g. "relaxed pace", "photography focused"
-     */
     public function generate(GenerateItineraryRequest $request): JsonResponse
     {
-        // Validation is handled by GenerateItineraryRequest (already passed by this point)
+
         $placeIds = $request->input('place_ids');
         $startTime = $request->input('start_time', '08:00');
         $preferences = $request->input('preferences');
 
-        // ── 2. Fetch places (preserving tourist-selected order) ─────────────
         $placesById = Place::with('category')
             ->whereIn('id', $placeIds)
             ->get()
             ->keyBy('id');
 
-        // Rebuild in the exact order the tourist chose
         $places = collect($placeIds)
             ->map(fn($id) => $placesById->get($id))
             ->filter()
             ->values();
 
-        // ── 3. Build the Gemini prompt ──────────────────────────────────────
         $prompt = $this->buildPrompt($places, $startTime, $preferences);
 
-        // ── 4. Call Gemini API ──────────────────────────────────────────────
         $apiKey = config('services.gemini.api_key');
         $endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent';
 
-        // CASE B — missing or placeholder API key
         if (empty($apiKey) || $apiKey === 'your_actual_key_here') {
             Log::error('Gemini API key is missing or not configured.');
 
@@ -58,7 +42,7 @@ class ItineraryAiController extends Controller
         }
 
         $response = Http::withHeaders(['Content-Type' => 'application/json'])
-            ->timeout(30)
+            ->timeout(60)
             ->post("{$endpoint}?key={$apiKey}", [
                 'contents' => [
                     [
@@ -68,12 +52,12 @@ class ItineraryAiController extends Controller
                     ],
                 ],
                 'generationConfig' => [
-                    'temperature' => 0.7,
-                    'maxOutputTokens' => 4096,
+                    'temperature' => 0.5,
+                    'maxOutputTokens' => 8192,
+                    'responseMimeType' => 'application/json',
                 ],
             ]);
 
-        // CASE B — Gemini returned an HTTP error (invalid key, quota exceeded, etc.)
         if ($response->failed()) {
             Log::error('Gemini API request failed', [
                 'status' => $response->status(),
@@ -85,11 +69,9 @@ class ItineraryAiController extends Controller
             ], 502);
         }
 
-        // ── 5. Parse Gemini response ────────────────────────────────────────
         $rawText = $response->json('candidates.0.content.parts.0.text', '');
         $itineraryData = $this->parseGeminiResponse($rawText);
 
-        // CASE A — Gemini returned a non-JSON or structurally invalid payload
         if (!$itineraryData) {
             Log::error('Gemini returned malformed / unparseable JSON', [
                 'raw_response' => $rawText,
@@ -102,42 +84,15 @@ class ItineraryAiController extends Controller
             ], 500);
         }
 
-        // ── 6. Persist for authenticated users ─────────────────────────────
-        $saved = null;
-        if ($request->user()) {
-            $saved = Itinerary::create([
-                'user_id' => $request->user()->id,
-                'plan_name' => $itineraryData['itinerary_title'] ?? 'My Hatharaliyadda Day Trip',
-                'plan_data' => $placeIds,
-                'is_ai_generated' => true,
-            ]);
-        }
-
-        // ── 7. Return structured response ───────────────────────────────────
         return response()->json([
             'itinerary' => $itineraryData,
-            'itinerary_id' => $saved?->id,
             'place_ids' => $placeIds,
         ]);
     }
 
-    // ──────────────────────────────────────────────────────────────────────────
-    // Private helpers
-    // ──────────────────────────────────────────────────────────────────────────
-
-    /**
-     * Build the Gemini prompt using the exact expert-guide template.
-     *
-     * The template contains 9 planning-intelligence rules that Gemini must
-     * follow strictly (opening times, travel estimates, geographic sequencing,
-     * Pinnawala schedule anchoring, Alagalla first-stop rule, dress codes,
-     * 18:30 hard limit, meal break, and friendly local tone).
-     *
-     * @param  \Illuminate\Support\Collection<int, Place>  $places
-     */
     private function buildPrompt($places, string $startTime, ?string $preferences): string
     {
-        // ── Build per-place description blocks ─────────────────────────────
+
         $placeDescriptionsBlock = $places->map(function (Place $place, int $index) {
             $lines = [];
             $lines[] = 'Place ' . ($index + 1) . ':';
@@ -186,7 +141,6 @@ class ItineraryAiController extends Controller
         $placeCount = $places->count();
         $preferencesText = $preferences ?? 'None specified';
 
-        // ── Exact prompt — do NOT simplify or shorten the rules ────────────
         return <<<PROMPT
 You are an expert local travel guide for the Hatharaliyadda region,
 Central Province, Sri Lanka. Your knowledge of this area is deep and personal.
@@ -300,16 +254,6 @@ Start your response with { and end with }.
 PROMPT;
     }
 
-    /**
-     * Extract and decode the JSON object from Gemini's raw response text.
-     *
-     * Gemini sometimes wraps JSON in markdown fences, adds a preamble sentence,
-     * or appends trailing commentary. This method is deliberately defensive:
-     * it slices from the first '{' to the last '}' before attempting json_decode,
-     * which survives all of those variations.
-     *
-     * @return array<string, mixed>|null
-     */
     private function parseGeminiResponse(string $rawText): ?array
     {
         $text = trim($rawText);
@@ -318,13 +262,11 @@ PROMPT;
             return null;
         }
 
-        // Strategy 1 — try the raw text directly (ideal: Gemini obeyed the prompt)
         $decoded = json_decode($text, true);
         if (is_array($decoded)) {
             return $decoded;
         }
 
-        // Strategy 2 — strip markdown code fences and try again
         $stripped = preg_replace('/^```(?:json)?\s*/i', '', $text);
         $stripped = preg_replace('/\s*```$/i', '', $stripped ?? $text);
         $stripped = trim($stripped ?? $text);
@@ -334,8 +276,6 @@ PROMPT;
             return $decoded;
         }
 
-        // Strategy 3 — extract from the first '{' to the last '}'
-        // This handles preamble text, trailing commentary, and nested fences.
         $start = strpos($text, '{');
         $end = strrpos($text, '}');
 

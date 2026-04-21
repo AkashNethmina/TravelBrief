@@ -16,8 +16,7 @@ class Place extends Model
         'slug',
         'description',
         'distance_km',
-        'latitude',
-        'longitude',
+        'map_link',
         'opening_times',
         'entry_fee',
         'dress_code',
@@ -31,8 +30,6 @@ class Place extends Model
 
     protected $casts = [
         'distance_km' => 'decimal:2',
-        'latitude' => 'decimal:7',
-        'longitude' => 'decimal:7',
     ];
 
     protected static function booted(): void
