@@ -148,9 +148,6 @@ function nextImage() { lightboxIndex.value = (lightboxIndex.value + 1) % allImag
                                     </svg>
                                     {{ place.distance_km }} km away
                                 </span>
-                                <span v-if="place.latitude && place.longitude" class="text-slate-400">
-                                    {{ place.latitude }}°, {{ place.longitude }}°
-                                </span>
                             </div>
                         </div>
 
@@ -192,17 +189,31 @@ function nextImage() { lightboxIndex.value = (lightboxIndex.value + 1) % allImag
                             </div>
                         </div>
 
-                        <!-- Map embed -->
-                        <div v-if="place.latitude && place.longitude">
-                            <h2 class="text-lg font-bold text-slate-800 mb-3">Map</h2>
-                            <div class="rounded-2xl overflow-hidden border border-slate-100 shadow-sm h-64">
+                        <!-- Embedded Map -->
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800 mb-3">Location</h2>
+                            <div class="rounded-2xl overflow-hidden border border-slate-100 shadow-sm" style="height:300px;">
                                 <iframe
-                                    :src="`https://maps.google.com/maps?q=${place.latitude},${place.longitude}&z=14&output=embed`"
+                                    :src="`https://maps.google.com/maps?q=${encodeURIComponent(place.name + ', Sri Lanka')}&output=embed&z=14`"
                                     class="w-full h-full border-0"
                                     loading="lazy"
+                                    allowfullscreen
                                     referrerpolicy="no-referrer-when-downgrade"
+                                    title="Map location"
                                 ></iframe>
                             </div>
+                            <a
+                                v-if="place.map_link"
+                                :href="place.map_link"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="mt-3 flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-all hover:-translate-y-0.5 active:scale-95"
+                            >
+                                <svg class="w-4 h-4 text-[#00a842]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                </svg>
+                                Open in Google Maps
+                            </a>
                         </div>
                     </div>
 
@@ -264,10 +275,9 @@ function nextImage() { lightboxIndex.value = (lightboxIndex.value + 1) % allImag
                                 </div>
                             </div>
 
-                            <!-- Divider -->
-                            <div class="border-t border-slate-100 pt-4">
+                            <div v-if="place.map_link" class="border-t border-slate-100 pt-4">
                                 <a
-                                    :href="`https://maps.google.com/?q=${place.latitude},${place.longitude}`"
+                                    :href="place.map_link"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-[#00ed64] hover:bg-[#00d652] text-slate-900 font-bold text-sm transition-all hover:-translate-y-0.5 active:scale-95"

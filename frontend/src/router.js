@@ -8,6 +8,7 @@ import ResetPassword from "./pages/Auth/ResetPassword.vue";
 import VerifyEmail from "./pages/Auth/VerifyEmail.vue";
 import ConfirmPassword from "./pages/Auth/ConfirmPassword.vue";
 import UserDashboard from "./pages/User/Dashboard.vue";
+import UserItineraries from "./pages/User/Itineraries.vue";
 import AdminDashboard from "./pages/Admin/Dashboard.vue";
 import AdminCategories from "./pages/Admin/Categories.vue";
 import AdminPlaces from "./pages/Admin/Places.vue";
@@ -35,6 +36,12 @@ const routes = [
         path: '/user/dashboard',
         name: 'UserDashboard',
         component: UserDashboard,
+        meta: { requiresAuth: true, requiresVerified: true }
+    },
+    {
+        path: '/user/itineraries',
+        name: 'UserItineraries',
+        component: UserItineraries,
         meta: { requiresAuth: true, requiresVerified: true }
     },
     {

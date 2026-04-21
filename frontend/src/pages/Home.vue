@@ -169,7 +169,7 @@ const categories = [
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div class="col-span-2 bg-gradient-to-br from-primary/10 to-primary/5 rounded-2xl p-6 text-center border border-primary/20">
-                            <p class="text-5xl font-extrabold text-secondary mb-1">10</p>
+                            <p class="text-5xl font-extrabold text-secondary mb-1">10+</p>
                             <p class="text-slate-600 font-medium">Curated Local Attractions</p>
                         </div>
                         <div class="bg-slate-50 rounded-2xl p-6 text-center border border-slate-100">
@@ -292,7 +292,7 @@ const categories = [
                         Hatharaliyadda is home to a rich mix of natural landscapes, wildlife, historic landmarks, and sacred religious sites. Yet for most visitors, finding accurate, up-to-date information about these places — including opening hours, entry fees, dress requirements, and travel tips — meant searching across multiple unreliable sources.
                     </p>
                     <p>
-                        TravelBrief was built to change that. The platform brings together <strong class="text-secondary font-semibold">10 carefully curated attractions</strong> within a <strong class="text-secondary font-semibold">25&nbsp;km radius</strong> of Hatharaliyadda, presenting everything a traveller needs in one clean, easy-to-use interface.
+                        TravelBrief was built to change that. The platform brings together <strong class="text-secondary font-semibold">10+ carefully curated attractions</strong> within a <strong class="text-secondary font-semibold">25&nbsp;km radius</strong> of Hatharaliyadda, presenting everything a traveller needs in one clean, easy-to-use interface.
                     </p>
                     <p>
                         Beyond simply listing places, TravelBrief helps you <strong class="text-secondary font-semibold">plan a complete one-day itinerary</strong> — selecting attractions that interest you, understanding how long each visit takes, and generating a realistic schedule you can actually follow.
@@ -301,7 +301,7 @@ const categories = [
                     <!-- Inline stat row -->
                     <div class="grid grid-cols-3 gap-4 pt-4">
                         <div class="text-center bg-slate-50 rounded-2xl py-5 px-3 border border-slate-100">
-                            <p class="text-3xl font-extrabold text-secondary">10</p>
+                            <p class="text-3xl font-extrabold text-secondary">10+</p>
                             <p class="text-xs text-slate-500 mt-1 font-medium">Local Attractions</p>
                         </div>
                         <div class="text-center bg-slate-50 rounded-2xl py-5 px-3 border border-slate-100">
@@ -323,19 +323,6 @@ const categories = [
                         alt="Scenic view near Hatharaliyadda"
                         class="relative rounded-3xl shadow-2xl z-10 w-full object-cover h-[420px]"
                     />
-                    <!-- Floating label -->
-                    <div class="absolute -bottom-5 -right-5 bg-white px-5 py-4 rounded-2xl shadow-xl z-20 flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
-                            <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <p class="text-secondary font-bold text-sm">Hatharaliyadda</p>
-                            <p class="text-slate-500 text-xs">Kandy District, Sri Lanka</p>
-                        </div>
-                    </div>
                 </div>
             </div>
  

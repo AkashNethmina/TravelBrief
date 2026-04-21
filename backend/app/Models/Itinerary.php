@@ -2,47 +2,45 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Itinerary extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'user_id',
         'plan_name',
         'plan_data',
+        'ai_result',
+        'start_time',
         'is_ai_generated',
     ];
 
     protected $casts = [
-        'plan_data'      => 'array',
+        'plan_data' => 'array',
+        'ai_result' => 'array',
         'is_ai_generated' => 'boolean',
     ];
-
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-
-    public function resolvedPlaces(): \Illuminate\Database\Eloquent\Collection
+    public function resolvedPlaces()
     {
-        $ids    = $this->plan_data ?? [];
-        $places = Place::with('category')->whereIn('id', $ids)->get()->keyBy('id');
+        $placeIds = $this->plan_data ?? [];
+        if (empty($placeIds)) {
+            return collect();
+        }
 
-        // Return in the original tourist-selected order
-        return collect($ids)
-            ->map(fn($id) => $places->get($id))
-            ->filter()
-            ->values();
-    }
+        $places = Place::whereIn('id', $placeIds)->get()->keyBy('id');
 
-
-    public function isAiGenerated(): bool
-    {
-        return $this->is_ai_generated;
+        return collect($placeIds)->map(function ($id) use ($places) {
+            return $places->get($id);
+        })->filter()->values();
     }
 }
