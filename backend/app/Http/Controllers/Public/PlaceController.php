@@ -28,6 +28,12 @@ class PlaceController extends Controller
         return response()->json($query->get());
     }
 
+    public function categories(): JsonResponse
+    {
+        $categories = Category::orderBy('category_name')->get(['id', 'category_name', 'slug']);
+        return response()->json($categories);
+    }
+
     public function featured(): JsonResponse
     {
         $places = Place::with(['category', 'images'])

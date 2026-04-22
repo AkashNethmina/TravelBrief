@@ -17,8 +17,7 @@ class PlacesSeeder extends Seeder
                 'category_id' => 3,
                 'distance_km' => 7.7,
                 'description' => 'A major mountain range offering scenic, challenging hiking trails.',
-                'latitude' => 7.3167,
-                'longitude' => 80.5833,
+
                 'opening_times' => 'Open daily, sunrise to sunset',
                 'entry_fee' => 'Free',
                 'dress_code' => 'Comfortable hiking attire; sturdy footwear required',
@@ -33,8 +32,7 @@ class PlacesSeeder extends Seeder
                 'category_id' => 3,
                 'distance_km' => 13.8,
                 'description' => 'A serene waterfall located along the railway path.',
-                'latitude' => 7.3450,
-                'longitude' => 80.6120,
+
                 'opening_times' => 'Open daily, 6:00 AM – 6:00 PM',
                 'entry_fee' => 'Free',
                 'dress_code' => 'Casual; water-friendly footwear recommended',
@@ -49,8 +47,7 @@ class PlacesSeeder extends Seeder
                 'category_id' => 3,
                 'distance_km' => 24.5,
                 'description' => 'Expansive botanical gardens renowned for diverse plant species and the Orchid House.',
-                'latitude' => 7.2681,
-                'longitude' => 80.5966,
+
                 'opening_times' => 'Daily, 7:30 AM – 5:30 PM',
                 'entry_fee' => 'LKR 1,500 (adults); LKR 200 (children under 12)',
                 'dress_code' => 'Smart casual',
@@ -65,8 +62,7 @@ class PlacesSeeder extends Seeder
                 'category_id' => 4,
                 'distance_km' => 14.4,
                 'description' => 'A conservation facility featuring an open-air zoo and daily elephant bathing.',
-                'latitude' => 7.3014,
-                'longitude' => 80.3853,
+
                 'opening_times' => 'Daily, 8:30 AM – 5:30 PM; bathing sessions at 10:00 AM and 2:00 PM',
                 'entry_fee' => 'LKR 3,000 (adults); LKR 1,500 (children under 12)',
                 'dress_code' => 'Casual; closed-toe shoes recommended',
@@ -81,8 +77,7 @@ class PlacesSeeder extends Seeder
                 'category_id' => 2,
                 'distance_km' => 22.8,
                 'description' => 'A hilltop Buddhist centre offering panoramic views and religious worship.',
-                'latitude' => 7.3378,
-                'longitude' => 80.6711,
+
                 'opening_times' => 'Daily, 6:00 AM – 8:00 PM',
                 'entry_fee' => 'Free; donations welcome',
                 'dress_code' => 'Modest dress required; shoulders and knees must be covered.',
@@ -97,8 +92,7 @@ class PlacesSeeder extends Seeder
                 'category_id' => 5,
                 'distance_km' => 18.0,
                 'description' => 'A museum dedicated to the history and evolution of Sri Lanka\'s railways.',
-                'latitude' => 7.2906,
-                'longitude' => 80.6337,
+
                 'opening_times' => 'Tuesday – Sunday, 9:00 AM – 5:00 PM',
                 'entry_fee' => 'LKR 500 (adults); LKR 100 (children)',
                 'dress_code' => 'Smart casual',
@@ -113,8 +107,7 @@ class PlacesSeeder extends Seeder
                 'category_id' => 5,
                 'distance_km' => 18.3,
                 'description' => 'A colonial era monument commemorating road construction to Kandy.',
-                'latitude' => 7.3250,
-                'longitude' => 80.5490,
+
                 'opening_times' => 'Open daily',
                 'entry_fee' => 'Free',
                 'dress_code' => 'No restrictions',
@@ -129,8 +122,7 @@ class PlacesSeeder extends Seeder
                 'category_id' => 6,
                 'distance_km' => 19.8,
                 'description' => 'A functioning tea factory that provides educational processing tours.',
-                'latitude' => 7.3542,
-                'longitude' => 80.7023,
+
                 'opening_times' => 'Monday – Saturday, 8:00 AM – 4:00 PM',
                 'entry_fee' => 'LKR 800 per person',
                 'dress_code' => 'Closed-toe shoes required',
@@ -145,8 +137,7 @@ class PlacesSeeder extends Seeder
                 'category_id' => 5,
                 'distance_km' => 14.6,
                 'description' => 'Historic ruins of a vital Kandyan kingdom stronghold.',
-                'latitude' => 7.3089,
-                'longitude' => 80.5267,
+
                 'opening_times' => 'Open daily, sunrise to sunset',
                 'entry_fee' => 'Free',
                 'dress_code' => 'Casual; sturdy footwear recommended',
@@ -161,8 +152,7 @@ class PlacesSeeder extends Seeder
                 'category_id' => 2,
                 'distance_km' => 22.1,
                 'description' => 'An ancient and historically significant Buddhist temple.',
-                'latitude' => 7.3701,
-                'longitude' => 80.6489,
+
                 'opening_times' => 'Daily, 6:00 AM – 9:00 PM',
                 'entry_fee' => 'Free',
                 'dress_code' => 'Modest dress required',
@@ -183,8 +173,7 @@ class PlacesSeeder extends Seeder
                     'slug' => Str::slug($place['name']),
                     'description' => $place['description'],
                     'distance_km' => $place['distance_km'],
-                    'latitude' => $place['latitude'],
-                    'longitude' => $place['longitude'],
+
                     'opening_times' => $place['opening_times'],
                     'entry_fee' => $place['entry_fee'],
                     'dress_code' => $place['dress_code'],

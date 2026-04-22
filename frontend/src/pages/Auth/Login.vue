@@ -56,7 +56,7 @@ async function submit() {
             <!-- Background Image -->
             <div class="absolute inset-0 z-0">
                 <img 
-                    src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" 
+                    src="@/assets/GALLERY_RBG-5.webp" 
                     alt="Tropical beach" 
                     class="w-full h-full object-cover"
                 />
@@ -133,7 +133,7 @@ async function submit() {
                             <div class="w-full border-t border-slate-200"></div>
                         </div>
                         <div class="relative flex justify-center text-sm">
-                            <span class="px-2 bg-white text-slate-500">Or continue with</span>
+                            <span class="px-2 text-slate-500">Or continue with</span>
                         </div>
                     </div>
 

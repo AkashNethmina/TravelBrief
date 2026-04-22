@@ -103,8 +103,8 @@ async function handleSave() {
         <div class="relative h-64 md:h-80 flex items-end overflow-hidden">
             <div class="absolute inset-0 z-0">
                 <img
-                    src="https://images.unsplash.com/photo-1566296314736-6eaac1ca0cb9?auto=format&fit=crop&w=2000&q=80"
-                    alt="Hatharaliyadda landscape"
+                    src="@/assets/meeyan-01.png"
+                    alt="plan-my-day.jpg"
                     class="w-full h-full object-cover"
                     style="animation: kenburns 20s ease-in-out infinite alternate;"
                 />

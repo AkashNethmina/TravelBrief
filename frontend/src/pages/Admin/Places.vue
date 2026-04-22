@@ -796,7 +796,7 @@ function fieldError(field) {
                                 <span class="text-xs text-slate-400 group-hover:text-slate-600 transition-colors">
                                     {{ form.thumbnailPreview ? 'Change thumbnail' : 'Click to upload thumbnail' }}
                                 </span>
-                                <span class="text-xs text-slate-300 mt-0.5">JPG, PNG, WebP · max 4 MB</span>
+                                <span class="text-xs text-slate-300 mt-0.5">JPG, PNG, WebP · max 10 MB</span>
                                 <input
                                     id="field-place-thumb"
                                     type="file"

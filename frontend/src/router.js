@@ -12,10 +12,13 @@ import UserItineraries from "./pages/User/Itineraries.vue";
 import AdminDashboard from "./pages/Admin/Dashboard.vue";
 import AdminCategories from "./pages/Admin/Categories.vue";
 import AdminPlaces from "./pages/Admin/Places.vue";
+import AdminUsers from "./pages/Admin/Users.vue";
+import AdminItineraries from "./pages/Admin/Itineraries.vue";
 import Destinations from "./pages/Destinations.vue";
 import DestinationDetail from "./pages/DestinationDetail.vue";
 import ItineraryBuilder from "./pages/ItineraryBuilder.vue";
 import NotFound from "./pages/NotFound.vue";
+import Map from "./pages/Map.vue";
 
 const routes = [
     {
@@ -26,6 +29,7 @@ const routes = [
             { path: '/destinations', name: 'Destinations', component: Destinations },
             { path: '/destinations/:slug', name: 'DestinationDetail', component: DestinationDetail },
             { path: '/plan-my-day', name: 'ItineraryBuilder', component: ItineraryBuilder },
+            { path: '/travel-map', name: 'Map', component: Map }
         ]
     },
     {
@@ -60,6 +64,18 @@ const routes = [
         path: '/admin/places',
         name: 'AdminPlaces',
         component: AdminPlaces,
+        meta: { requiresAuth: true, requiresVerified: true, requiresAdmin: true }
+    },
+    {
+        path: '/admin/users',
+        name: 'AdminUsers',
+        component: AdminUsers,
+        meta: { requiresAuth: true, requiresVerified: true, requiresAdmin: true }
+    },
+    {
+        path: '/admin/itineraries',
+        name: 'AdminItineraries',
+        component: AdminItineraries,
         meta: { requiresAuth: true, requiresVerified: true, requiresAdmin: true }
     },
     {

@@ -15,7 +15,7 @@ class PlaceImageController extends Controller
     {
         $request->validate([
             'images' => ['required', 'array', 'min:1'],
-            'images.*' => ['required', 'image', 'max:4096'],
+            'images.*' => ['required', 'image', 'max:6144'],
             'captions' => ['nullable', 'array'],
             'captions.*' => ['nullable', 'string', 'max:255'],
         ]);

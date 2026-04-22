@@ -1,8 +1,10 @@
 <script setup>
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import { ref, computed, onMounted } from 'vue';
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRoute } from 'vue-router';
 import axiosClient from '@/axios';
+
+const route = useRoute();
 
 // ── State ────────────────────────────────────────────────────────────────────
 const places   = ref([]);
@@ -16,6 +18,17 @@ onMounted(async () => {
     try {
         const res = await axiosClient.get('/api/destinations');
         places.value = res.data;
+
+        // Pre-select category from query param (slug-based)
+        const queryCatSlug = route.query.category;
+        if (queryCatSlug) {
+            const match = places.value.find(
+                p => p.category?.slug === queryCatSlug || p.category?.category_name?.toLowerCase().replace(/[^a-z0-9]+/g, '-') === queryCatSlug
+            );
+            if (match?.category?.category_name) {
+                activeCategory.value = match.category.category_name;
+            }
+        }
     } catch {
         error.value = 'Failed to load destinations.';
     } finally {
@@ -64,7 +77,7 @@ function fallbackImage(e) {
         <div class="relative h-72 md:h-96 flex items-end overflow-hidden">
             <div class="absolute inset-0 z-0">
                 <img
-                    src="https://images.unsplash.com/photo-1454496522488-7a8e488e8606?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80"
+                    src="@/assets/Alagalla_mountain_range_14.jpg"
                     alt="Destinations"
                     class="w-full h-full object-cover scale-105"
                     style="animation: kenburns 20s ease-in-out infinite alternate;"

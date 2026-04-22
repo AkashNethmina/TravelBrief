@@ -54,4 +54,9 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         $this->notify(new VerifyEmailNotification());
     }
+
+    public function itineraries()
+    {
+        return $this->hasMany(\App\Models\Itinerary::class);
+    }
 }
