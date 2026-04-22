@@ -15,7 +15,6 @@ async function submit() {
     loading.value = true
     try {
         await axiosClient.post("/confirm-password", { password: password.value })
-        // Redirect to originally intended route, fallback to Home
         router.push(router.currentRoute.value.query.redirect ?? { name: 'Home' })
     } catch (err) {
         if (err.response?.status === 422) {
@@ -33,7 +32,7 @@ async function submit() {
     <GuestLayout>
         <div class="min-h-[calc(100vh-80px)] flex flex-col justify-center relative overflow-hidden bg-slate-50 py-12 sm:px-6 lg:px-8">
             <div class="absolute inset-0 z-0">
-                <img src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" alt="Tropical beach" class="w-full h-full object-cover" />
+                <img src="@/assets/GALLERY_RBG-5.webp" alt="auth-bg" class="w-full h-full object-cover" />
                 <div class="absolute inset-0 bg-secondary/60 backdrop-blur-sm"></div>
             </div>
 

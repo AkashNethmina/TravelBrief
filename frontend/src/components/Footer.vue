@@ -1,6 +1,19 @@
 <script setup>
+import { ref, onMounted } from 'vue';
 import { RouterLink } from 'vue-router';
 import ApplicationLogo from './ApplicationLogo.vue';
+import axiosClient from '@/axios';
+
+const categories = ref([]);
+
+onMounted(async () => {
+    try {
+        const res = await axiosClient.get('/api/categories');
+        categories.value = res.data;
+    } catch {
+        // silently fail
+    }
+});
 </script>
 
 <template>
@@ -38,7 +51,7 @@ import ApplicationLogo from './ApplicationLogo.vue';
                     </div>
                 </div>
 
-                <!-- Explore -->
+                <!-- Explore — dynamic from DB -->
                 <div>
                     <h3 class="text-sm font-semibold text-white tracking-wider uppercase mb-5">Explore</h3>
                     <ul class="space-y-3">
@@ -47,24 +60,12 @@ import ApplicationLogo from './ApplicationLogo.vue';
                                 All Attractions
                             </RouterLink>
                         </li>
-                        <li>
-                            <RouterLink :to="{ name: 'Destinations', query: { category: 'nature' } }" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">
-                                Nature Sites
-                            </RouterLink>
-                        </li>
-                        <li>
-                            <RouterLink :to="{ name: 'Destinations', query: { category: 'wildlife' } }" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">
-                                Wildlife
-                            </RouterLink>
-                        </li>
-                        <li>
-                            <RouterLink :to="{ name: 'Destinations', query: { category: 'history' } }" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">
-                                Historical Sites
-                            </RouterLink>
-                        </li>
-                        <li>
-                            <RouterLink :to="{ name: 'Destinations', query: { category: 'religious' } }" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">
-                                Religious Sites
+                        <li v-for="cat in categories" :key="cat.id">
+                            <RouterLink
+                                :to="{ name: 'Destinations', query: { category: cat.slug } }"
+                                class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all"
+                            >
+                                {{ cat.category_name }}
                             </RouterLink>
                         </li>
                     </ul>
@@ -75,13 +76,13 @@ import ApplicationLogo from './ApplicationLogo.vue';
                     <h3 class="text-sm font-semibold text-white tracking-wider uppercase mb-5">Plan Your Trip</h3>
                     <ul class="space-y-3">
                         <li>
-                            <RouterLink to="/itinerary" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">
-                                Build Itinerary
+                            <RouterLink to="/plan-my-day" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">
+                                Build My Day Plan
                             </RouterLink>
                         </li>
                         <li>
-                            <RouterLink to="/map" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">
-                                Map View
+                            <RouterLink to="/travel-map" class="text-sm hover:text-primary hover:translate-x-1 inline-block transition-all">
+                                Travel Map
                             </RouterLink>
                         </li>
                         <li>

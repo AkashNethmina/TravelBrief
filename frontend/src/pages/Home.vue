@@ -13,6 +13,24 @@ const showVerifiedBanner = ref(false)
 const destinations = ref([]);
 const destLoading  = ref(true);
 
+// Categories from API
+const categories = ref([]);
+
+// Icon map by slug (fallback to a generic globe icon)
+const categoryIcons = {
+    'nature':           'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+    'nature-adventure': 'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+    'wildlife':         'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z',
+    'religious':        'M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z',
+    'history':          'M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z',
+    'industrial':       'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
+    'default':          'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+};
+
+function getCategoryIcon(slug) {
+    return categoryIcons[slug] ?? categoryIcons['default'];
+}
+
 onMounted(async () => {
     if (route.query.verified === '1') {
         showVerifiedBanner.value = true
@@ -26,6 +44,13 @@ onMounted(async () => {
     } catch {
     } finally {
         destLoading.value = false;
+    }
+
+    try {
+        const catRes = await axiosClient.get('/api/categories');
+        categories.value = catRes.data;
+    } catch {
+        // silently fail — categories optional
     }
 })
 
@@ -72,28 +97,8 @@ const whyPoints = [
     'Simple interface suitable for all types of travellers',
 ];
 
-const categories = [
-                {
-                    label: 'Nature',
-                    sub: 'Forests, waterfalls & viewpoints',
-                    icon: 'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
-                },
-                {
-                    label: 'Wildlife',
-                    sub: 'Reserves & animal sanctuaries',
-                    icon: 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z'
-                },
-                {
-                    label: 'History',
-                    sub: 'Ancient ruins & landmarks',
-                    icon: 'M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z'
-                },
-                {
-                    label: 'Religious',
-                    sub: 'Temples, shrines & sacred sites',
-                    icon: 'M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z'
-                },
-            ];
+
+
 </script>
 
 <template>
@@ -112,7 +117,7 @@ const categories = [
         <div class="relative h-screen min-h-[600px] flex items-center justify-center overflow-hidden">
             <div class="absolute inset-0 z-0">
                 <img
-                    src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80"
+                    src="@/assets/Alagalla_mountain_range_14.jpg"
                     alt="Hatharaliyadda landscape"
                     class="w-full h-full object-cover scale-105 animate-[kenburns_20s_ease-in-out_infinite_alternate]"
                 />
@@ -135,7 +140,7 @@ const categories = [
                     <a href="#destinations" class="px-8 py-4 w-full sm:w-auto text-center rounded-full bg-primary text-secondary font-bold text-lg hover:bg-[#00d652] hover:shadow-[0_0_20px_rgba(0,235,91,0.4)] hover:-translate-y-1 transition-all duration-300">
                         Explore Places
                     </a>
-                    <RouterLink to="/plan-my-day" class="px-8 py-4 w-full sm:w-auto text-center rounded-full bg-white/5 backdrop-blur-md border border-white/30 text-white font-bold text-lg hover:bg-white/20 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                    <RouterLink to="/plan-my-day" class="px-8 py-4 w-full sm:w-auto text-center rounded-full bg-white/5 backdrop-blur-md border border-white/30  font-bold text-lg hover:bg-white/20 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                         Build Your Day Plan
                     </RouterLink>
                 </div>
@@ -319,7 +324,7 @@ const categories = [
                 <div class="relative">
                     <div class="absolute inset-0 bg-primary/15 rounded-3xl transform -rotate-2 scale-105"></div>
                     <img
-                        src="https://images.unsplash.com/photo-1586348943529-beaae6c28db9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                        src="@/assets/Alagalla_mountain_range_13.jpg"
                         alt="Scenic view near Hatharaliyadda"
                         class="relative rounded-3xl shadow-2xl z-10 w-full object-cover h-[420px]"
                     />
@@ -330,21 +335,21 @@ const categories = [
             <div class="border-t border-slate-100 pt-16">
                 <p class="text-center text-sm font-semibold text-slate-400 uppercase tracking-widest mb-10">Browse by Category</p>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
-                    <div
+                    <RouterLink
                         v-for="cat in categories"
-                        :key="cat.label"
+                        :key="cat.id"
+                        :to="{ name: 'Destinations', query: { category: cat.slug } }"
                         class="group flex flex-col items-center gap-3 p-6 rounded-2xl bg-slate-50 border border-slate-100 hover:border-primary/30 hover:bg-primary/5 transition-all duration-300 cursor-pointer hover:-translate-y-1"
                     >
                         <div class="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center group-hover:bg-primary/10 transition-colors border border-slate-100">
                             <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" :d="cat.icon" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" :d="getCategoryIcon(cat.slug)" />
                             </svg>
                         </div>
                         <div class="text-center">
-                            <p class="font-bold text-secondary text-sm group-hover:text-primary transition-colors">{{ cat.label }}</p>
-                            <p class="text-slate-400 text-xs mt-0.5">{{ cat.sub }}</p>
+                            <p class="font-bold text-secondary text-sm group-hover:text-primary transition-colors">{{ cat.category_name }}</p>
                         </div>
-                    </div>
+                    </RouterLink>
                 </div>
             </div>
  
@@ -440,10 +445,10 @@ const categories = [
                         Explore Places
                     </RouterLink>
                     <RouterLink
-                        to="/itinerary"
+                        to="/plan-my-day"
                         class="px-8 py-4 rounded-full bg-white/10 text-white font-bold text-lg hover:bg-white/20 transition-all duration-300 border border-white/20"
                     >
-                        Build Itinerary
+                        Build Your Day Plan
                     </RouterLink>
                 </div>
             </div>

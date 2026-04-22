@@ -40,8 +40,8 @@ async function submit() {
             <!-- Background Image -->
             <div class="absolute inset-0 z-0">
                 <img 
-                    src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" 
-                    alt="Tropical beach" 
+                    src="@/assets/GALLERY_RBG-5.webp"  
+                    alt="auth-bg" 
                     class="w-full h-full object-cover"
                 />
                 <div class="absolute inset-0 bg-secondary/60 backdrop-blur-sm"></div>

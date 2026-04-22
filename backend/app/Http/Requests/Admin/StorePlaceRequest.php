@@ -25,7 +25,7 @@ class StorePlaceRequest extends FormRequest
             'trail_difficulty' => ['nullable', 'string', 'in:Easy,Moderate,Hard,Expert'],
             'photography_rules' => ['nullable', 'string', 'max:255'],
             'travel_tips' => ['nullable', 'string'],
-            'thumbnail' => ['nullable', 'image', 'max:4096'],
+            'thumbnail' => ['nullable', 'image', 'max:10240'],
         ];
     }
 
@@ -35,7 +35,7 @@ class StorePlaceRequest extends FormRequest
             'name.unique' => 'A place with this name already exists.',
             'category_id.exists' => 'The selected category is invalid.',
             'thumbnail.image' => 'The thumbnail must be an image (jpg, png, webp, gif, svg).',
-            'thumbnail.max' => 'The thumbnail may not be larger than 4 MB.',
+            'thumbnail.max' => 'The thumbnail may not be larger than 10 MB.',
         ];
     }
 }

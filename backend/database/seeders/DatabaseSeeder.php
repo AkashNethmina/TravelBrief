@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         $this->call([
-                //CategoriesSeeder::class,
+            CategorySeeder::class,
             PlacesSeeder::class,
         ]);
     }
