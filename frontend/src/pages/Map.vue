@@ -257,7 +257,7 @@ onUnmounted(() => { googleMap = null; });
       <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-secondary">
         <div class="absolute inset-0 z-0">
                 <img
-                    src="@/assets/tea-field-giragama.jpg"
+                    src="@/assets/GALLERY_RBG-5.webp"
                     alt="Destinations"
                     class="w-full h-full object-cover scale-105"
                     style="animation: kenburns 20s ease-in-out infinite alternate;"
