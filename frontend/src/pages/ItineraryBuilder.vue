@@ -114,7 +114,7 @@ async function handleSave() {
                 <p class="text-[#00ed64] text-sm font-semibold uppercase tracking-widest mb-2">AI-Powered</p>
                 <h1 class="text-4xl md:text-5xl font-extrabold text-white drop-shadow-lg">Plan Your Day</h1>
                 <p class="text-white/70 mt-2 text-lg max-w-xl">
-                    Pick your favourite spots and let Gemini craft the perfect Hatharaliyadda itinerary for you.
+                    Pick your favourite spots and let our AI craft the perfect Hatharaliyadda itinerary for you.
                 </p>
             </div>
         </div>

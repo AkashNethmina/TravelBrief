@@ -470,6 +470,7 @@ Both accounts have pre-verified email addresses so you can log in immediately.
 | Variable | Required | Description |
 |---|---|---|
 | `VITE_API_BASE_URL` | Yes | Backend base URL — `http://localhost:8000` |
+| `VITE_GOOGLE_MAP_API` | Yes | Google Map API Key |
 
 ---
 
@@ -530,7 +531,7 @@ The following 10 places are seeded by default:
 | 9 | Balana Fort | History & Industrial | 14.6 km |
 | 10 | Ranawana Purana Rajamaha Viharaya | Religious | 22.1 km |
 
-All distances are measured from Hatharaliyadda town centre.
+All distances are measured from Hatharaliyadda.
 
 ---
 
