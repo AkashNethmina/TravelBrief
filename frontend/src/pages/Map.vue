@@ -9,16 +9,17 @@ const CENTER = { lat: 7.3303, lng: 80.4788 };
 
 // ── Destinations ──────────────────────────────────────────────────────────────
 const destinations = [
-  { name: 'Alagalla Mountain Range',            lat: 7.2533, lng: 80.4464, category: 'Nature/Adventure', slug: 'alagalla-mountain-range',            fee: 'Free',      difficulty: 'Challenging', hours: 'Sunrise – Sunset' },
-  { name: 'Meeyan Ella Waterfall',              lat: 7.2880, lng: 80.4510, category: 'Nature/Adventure', slug: 'meeyan-ella-waterfall',               fee: 'Free',      difficulty: 'Easy',        hours: '6 AM – 6 PM' },
-  { name: 'Royal Botanical Gardens Peradeniya', lat: 7.2711, lng: 80.5956, category: 'Nature',           slug: 'royal-botanical-gardens-peradeniya',  fee: 'LKR 1,500', difficulty: 'Easy',        hours: '7:30 AM – 5:30 PM' },
-  { name: 'Pinnawala Elephant Orphanage',       lat: 7.3006, lng: 80.3883, category: 'Wildlife',         slug: 'pinnawala-elephant-orphanage-zoo',    fee: 'LKR 3,000', difficulty: 'Easy',        hours: '8:30 AM – 5:30 PM' },
-  { name: 'Nelligala Int. Buddhist Centre',     lat: 7.3023, lng: 80.5601, category: 'Religious',        slug: 'nelligala-int-buddhist-centre',        fee: 'Free',      difficulty: 'Moderate',    hours: '6 AM – 8 PM' },
-  { name: 'National Railway Museum',            lat: 7.2576, lng: 80.5209, category: 'History',          slug: 'national-railway-museum',              fee: 'LKR 500',   difficulty: 'Easy',        hours: 'Tue–Sun, 9 AM – 5 PM' },
-  { name: 'Dawson Tower',                       lat: 7.2566, lng: 80.5170, category: 'History',          slug: 'dawson-tower',                         fee: 'Free',      difficulty: 'Easy',        hours: 'Open Daily' },
-  { name: 'Geragama Tea Factory',               lat: 7.2600, lng: 80.5650, category: 'Industrial',       slug: 'geragama-tea-factory',                 fee: 'LKR 800',   difficulty: 'Easy',        hours: 'Mon–Sat, 8 AM – 4 PM' },
-  { name: 'Balana Fort',                        lat: 7.2704, lng: 80.4759, category: 'History',          slug: 'balana-fort',                          fee: 'Free',      difficulty: 'Moderate',    hours: 'Sunrise – Sunset' },
-  { name: 'Ranawana Rajamaha Viharaya',         lat: 7.2715, lng: 80.5642, category: 'Religious',        slug: 'ranawana-purana-rajamaha-viharaya',    fee: 'Free',      difficulty: 'Easy',        hours: '6 AM – 9 PM' },
+  { name: 'Alagalla Mountain Range',            lat: 7.2533, lng: 80.4464, category: 'Nature/Adventure', slug: 'alagalla-mountain-range',            fee: 'Free',              difficulty: 'Hard',        hours: 'Open 24 Hours' },
+  { name: 'Meeyan Ella Waterfall',              lat: 7.2880, lng: 80.4510, category: 'Nature/Adventure', slug: 'meeyan-ella-waterfall',               fee: 'Free',              difficulty: 'Moderate',    hours: '6 AM – 5:30 PM' },
+  { name: 'Royal Botanical Gardens Peradeniya', lat: 7.2711, lng: 80.5956, category: 'Wildlife',         slug: 'royal-botanical-gardens-peradeniya',  fee: 'LKR 3,540 (Foreign)', difficulty: 'Easy',       hours: '7:30 AM – 6:00 PM' },
+  { name: 'Pinnawala Elephant Orphanage',       lat: 7.3006, lng: 80.3883, category: 'Wildlife',         slug: 'pinnawala-elephant-orphanage',         fee: 'LKR 3,000 (approx.)', difficulty: 'Easy',      hours: '8:30 AM – 6:00 PM' },
+  { name: 'Nelligala Int. Buddhist Centre',     lat: 7.3023, lng: 80.5601, category: 'Religious',        slug: 'nelligala-int-buddhist-centre',         fee: 'Free',              difficulty: 'Easy',        hours: '5:00 AM – 10:00 PM' },
+  { name: 'National Railway Museum',            lat: 7.2576, lng: 80.5209, category: 'History',          slug: 'national-railway-museum',               fee: 'LKR 500 (Foreign)',  difficulty: 'Easy',       hours: '9:00 AM – 4:00 PM' },
+  { name: 'Dawson Tower',                       lat: 7.2566, lng: 80.5170, category: 'History',          slug: 'dawson-tower',                          fee: 'Free',              difficulty: 'Easy',        hours: '8:00 AM – 5:00 PM' },
+  { name: 'Geragama Tea Factory',               lat: 7.2600, lng: 80.5650, category: 'Industrial',       slug: 'geragama-tea-factory',                  fee: 'Free',              difficulty: 'Easy',        hours: '8:00 AM – 9:00 PM' },
+  { name: 'Balana Fort',                        lat: 7.2704, lng: 80.4759, category: 'History',          slug: 'balana-fort',                           fee: 'Free',              difficulty: 'Moderate',    hours: '8:00 AM – 5:00 PM' },
+  { name: 'Ranawana Rajamaha Viharaya',         lat: 7.2715, lng: 80.5642, category: 'Religious',        slug: 'ranawana-purana-rajamaha-viharaya',     fee: 'Free',              difficulty: 'Moderate',    hours: '6:00 AM – 7:30 PM' },
+  { name: 'Pinnawala Zoological Gardens',       lat: 7.2988, lng: 80.3861, category: 'Wildlife',         slug: 'pinnawala-zoological-gardens',          fee: 'USD 10 (Foreign)',   difficulty: 'Moderate',   hours: '8:30 AM – 5:30 PM' },
 ];
 
 // ── POIs ──────────────────────────────────────────────────────────────────────
