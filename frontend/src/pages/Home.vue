@@ -133,7 +133,7 @@ const whyPoints = [
                     <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-[#00a842]">in Hatharaliyadda</span>
                 </h1>
                 <p class="text-lg md:text-xl text-white/90 mb-10 max-w-2xl mx-auto leading-relaxed drop-shadow-md animate-fade-in-up" style="animation-delay: 0.2s;">
-                    Discover the best local attractions within a 25&nbsp;km radius. Filter places, explore detailed travel information, and create a realistic one-day itinerary — all in one place.
+                    Discover the best local attractions within a 25&nbsp;km radius. Filter places, explore detailed travel information, and create a realistic one-day itinerary all in one place.
                 </p>
 
                 <div class="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in-up" style="animation-delay: 0.3s;">
@@ -324,7 +324,7 @@ const whyPoints = [
                 <div class="relative">
                     <div class="absolute inset-0 bg-primary/15 rounded-3xl transform -rotate-2 scale-105"></div>
                     <img
-                        src="@/assets/Alagalla_mountain_range_13.jpg"
+                        src="@/assets/mee2.webp"
                         alt="Scenic view near Hatharaliyadda"
                         class="relative rounded-3xl shadow-2xl z-10 w-full object-cover h-[420px]"
                     />

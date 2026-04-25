@@ -13,6 +13,6 @@ app.use(pinia)
 app.use(router)
 app.mount('#app')
 
-// Restore auth session on page load
+
 const authStore = useAuthStore()
 authStore.fetchUser()
