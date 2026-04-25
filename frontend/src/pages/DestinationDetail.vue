@@ -100,15 +100,6 @@ function nextImage() { lightboxIndex.value = (lightboxIndex.value + 1) % allImag
                 <!-- Gradient overlay -->
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent pointer-events-none"></div>
 
-                <!-- Breadcrumb inside hero -->
-                <div class="absolute top-5 left-5 flex items-center gap-2 text-white/80 text-sm">
-                    <RouterLink :to="{ name: 'Destinations' }" class="hover:text-white transition-colors">Destinations</RouterLink>
-                    <svg class="w-4 h-4 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                    </svg>
-                    <span class="text-white font-medium truncate max-w-[200px]">{{ place.name }}</span>
-                </div>
-
                 <!-- Photo count pill -->
                 <div v-if="allImages.length > 1" class="absolute bottom-4 right-4 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-sm text-white text-xs font-medium">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

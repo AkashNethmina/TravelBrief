@@ -1,12 +1,40 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import ApplicationLogo from '@/components/ApplicationLogo.vue';
+import IconLogo from '@/components/IconLogo.vue';
 
 const authStore = useAuthStore();
 const route = useRoute();
+
+// Desktop: sidebar collapsed/expanded
 const sidebarOpen = ref(true);
+// Mobile: drawer open/closed
+const mobileOpen = ref(false);
+
+// Detect mobile breakpoint
+const isMobile = ref(false);
+function checkMobile() {
+    isMobile.value = window.innerWidth < 1024;
+    if (!isMobile.value) mobileOpen.value = false;
+}
+onMounted(() => {
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+});
+onUnmounted(() => window.removeEventListener('resize', checkMobile));
+
+function toggleSidebar() {
+    if (isMobile.value) {
+        mobileOpen.value = !mobileOpen.value;
+    } else {
+        sidebarOpen.value = !sidebarOpen.value;
+    }
+}
+
+function closeMobile() {
+    mobileOpen.value = false;
+}
 
 const adminNavItems = [
     {
@@ -64,19 +92,43 @@ function isActive(path) {
 <template>
     <div class="flex h-screen bg-slate-100 font-sans overflow-hidden">
 
+        <!-- Mobile Backdrop -->
+        <Transition name="backdrop">
+            <div
+                v-if="mobileOpen"
+                class="fixed inset-0 bg-black/50 z-30 lg:hidden"
+                @click="closeMobile"
+            />
+        </Transition>
+
         <!-- Sidebar -->
         <aside
             :class="[
-                'flex flex-col transition-all duration-300 ease-in-out flex-shrink-0',
-                sidebarOpen ? 'w-64' : 'w-20'
+                'flex flex-col flex-shrink-0 z-40 transition-all duration-300 ease-in-out',
+                // Mobile: fixed overlay drawer
+                'fixed lg:relative inset-y-0 left-0',
+                // Mobile open/close
+                isMobile
+                    ? (mobileOpen ? 'translate-x-0 w-64' : '-translate-x-full w-64')
+                    : (sidebarOpen ? 'w-64' : 'w-20'),
             ]"
             style="background: linear-gradient(160deg, #0e1f3b 0%, #132a50 60%, #1a3a6b 100%);"
         >
             <!-- Logo area -->
             <div class="flex items-center gap-3 px-5 py-5 border-b border-white/10">
-               
+                <!-- Mobile close button -->
+                <button
+                    v-if="isMobile"
+                    @click="closeMobile"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors mr-1 flex-shrink-0"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+
                 <Transition name="fade">
-                    <span v-if="sidebarOpen" class="text-white font-bold text-lg tracking-tight truncate">TravelBrief</span>
+                    <span v-if="sidebarOpen || isMobile" class="text-white font-bold text-lg tracking-tight truncate">TravelBrief</span>
                 </Transition>
             </div>
 
@@ -86,6 +138,7 @@ function isActive(path) {
                     v-for="item in navItems"
                     :key="item.name"
                     :to="item.to"
+                    @click="closeMobile"
                     :class="[
                         'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 group',
                         isActive(item.to)
@@ -95,15 +148,15 @@ function isActive(path) {
                 >
                     <span v-html="item.icon" class="flex-shrink-0" :class="isActive(item.to) ? 'text-[#00ed64]' : 'text-slate-400 group-hover:text-white'" />
                     <Transition name="fade">
-                        <span v-if="sidebarOpen" class="truncate">{{ item.name }}</span>
+                        <span v-if="sidebarOpen || isMobile" class="truncate">{{ item.name }}</span>
                     </Transition>
                 </RouterLink>
             </nav>
 
             <!-- User info / logout -->
             <div class="border-t border-white/10 p-3">
-                <div :class="['flex items-center gap-3 px-2 py-2 rounded-xl', sidebarOpen ? 'justify-between' : 'justify-center']">
-                    <div v-if="sidebarOpen" class="flex items-center gap-3 min-w-0">
+                <div :class="['flex items-center gap-3 px-2 py-2 rounded-xl', (sidebarOpen || isMobile) ? 'justify-between' : 'justify-center']">
+                    <div v-if="sidebarOpen || isMobile" class="flex items-center gap-3 min-w-0">
                         <div class="w-8 h-8 rounded-full bg-[#00ed64]/20 border border-[#00ed64]/30 flex items-center justify-center flex-shrink-0">
                             <span class="text-[#00ed64] text-xs font-bold">{{ (authStore.user?.name || 'U')[0].toUpperCase() }}</span>
                         </div>
@@ -129,12 +182,13 @@ function isActive(path) {
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
 
             <!-- Top bar -->
-            <header class="bg-white border-b border-slate-200 flex items-center justify-between px-6 py-3 flex-shrink-0 shadow-sm">
-                <div class="flex items-center gap-4">
-                    <!-- Collapse toggle -->
+            <header class="bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 py-3 flex-shrink-0 shadow-sm">
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <!-- Hamburger / collapse toggle -->
                     <button
-                        @click="sidebarOpen = !sidebarOpen"
+                        @click="toggleSidebar"
                         class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors"
+                        :aria-label="isMobile ? 'Open menu' : (sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar')"
                     >
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
@@ -145,7 +199,7 @@ function isActive(path) {
                     </slot>
                 </div>
 
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 sm:gap-3">
                     <span v-if="authStore.isAdmin" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700 border border-amber-200">
                         Admin
                     </span>
@@ -156,7 +210,7 @@ function isActive(path) {
             </header>
 
             <!-- Page content -->
-            <main class="flex-1 overflow-y-auto p-6 bg-slate-50">
+            <main class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-50">
                 <slot />
             </main>
         </div>
@@ -170,6 +224,15 @@ function isActive(path) {
 }
 .fade-enter-from,
 .fade-leave-to {
+    opacity: 0;
+}
+
+.backdrop-enter-active,
+.backdrop-leave-active {
+    transition: opacity 0.25s ease;
+}
+.backdrop-enter-from,
+.backdrop-leave-to {
     opacity: 0;
 }
 </style>

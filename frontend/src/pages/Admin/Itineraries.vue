@@ -3,14 +3,13 @@ import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import { ref, computed, onMounted } from 'vue';
 import axiosClient from '@/axios';
 
-// ── State ──────────────────────────────────────────────────────────────────
+// State
 const itineraries  = ref([]);
 const loading      = ref(true);
 const error        = ref(null);
 const successMsg   = ref('');
 
 const search       = ref('');
-const typeFilter   = ref('');      // '' | 'ai' | 'manual'
 const sortBy       = ref('created_at');
 const sortDir      = ref('desc');
 
@@ -23,7 +22,7 @@ const deletingId        = ref(null);
 const showDetail   = ref(false);
 const detailItem   = ref(null);
 
-// ── Fetch ──────────────────────────────────────────────────────────────────
+// Fetch
 async function fetchItineraries() {
     loading.value = true;
     error.value   = null;
@@ -38,7 +37,7 @@ async function fetchItineraries() {
 }
 onMounted(fetchItineraries);
 
-// ── Computed ───────────────────────────────────────────────────────────────
+// Computed
 const filtered = computed(() => {
     let list = itineraries.value;
 
@@ -51,9 +50,6 @@ const filtered = computed(() => {
         );
     }
 
-    if (typeFilter.value === 'ai')     list = list.filter(it => it.is_ai_generated);
-    if (typeFilter.value === 'manual') list = list.filter(it => !it.is_ai_generated);
-
     return [...list].sort((a, b) => {
         const factor = sortDir.value === 'asc' ? 1 : -1;
         if (sortBy.value === 'plan_name') return (a.plan_name || '').localeCompare(b.plan_name || '') * factor;
@@ -62,10 +58,7 @@ const filtered = computed(() => {
     });
 });
 
-const aiCount     = computed(() => itineraries.value.filter(i => i.is_ai_generated).length);
-const manualCount = computed(() => itineraries.value.filter(i => !i.is_ai_generated).length);
-
-// ── Delete ─────────────────────────────────────────────────────────────────
+// Delete
 function confirmDelete(it) {
     pendingDelete.value     = it;
     showDeleteConfirm.value = true;
@@ -90,7 +83,7 @@ async function doDelete() {
     }
 }
 
-// ── Detail modal ────────────────────────────────────────────────────────────
+//Detail modal
 function openDetail(it) {
     detailItem.value = it;
     showDetail.value = true;
@@ -100,7 +93,7 @@ function closeDetail() {
     detailItem.value = null;
 }
 
-// ── Helpers ────────────────────────────────────────────────────────────────
+// Helpers
 function toggleSort(col) {
     if (sortBy.value === col) {
         sortDir.value = sortDir.value === 'asc' ? 'desc' : 'asc';
@@ -153,8 +146,8 @@ function avatarColor(name) {
         </Transition>
 
         <!-- Stats row -->
-        <div class="grid grid-cols-3 gap-4 mb-6">
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex items-center gap-3">
+        <div class="mb-6">
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex items-center gap-3 w-fit pr-8">
                 <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center flex-shrink-0">
                     <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
@@ -162,29 +155,7 @@ function avatarColor(name) {
                 </div>
                 <div>
                     <p class="text-2xl font-extrabold text-slate-800 leading-none">{{ itineraries.length }}</p>
-                    <p class="text-xs text-slate-500 mt-0.5">Total</p>
-                </div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-violet-50 flex items-center justify-center flex-shrink-0">
-                    <svg class="w-5 h-5 text-violet-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
-                    </svg>
-                </div>
-                <div>
-                    <p class="text-2xl font-extrabold text-slate-800 leading-none">{{ aiCount }}</p>
-                    <p class="text-xs text-slate-500 mt-0.5">AI Generated</p>
-                </div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center flex-shrink-0">
-                    <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                    </svg>
-                </div>
-                <div>
-                    <p class="text-2xl font-extrabold text-slate-800 leading-none">{{ manualCount }}</p>
-                    <p class="text-xs text-slate-500 mt-0.5">Manual</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Total Itineraries</p>
                 </div>
             </div>
         </div>
@@ -202,18 +173,6 @@ function avatarColor(name) {
                     placeholder="Search by plan name or user…"
                     class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00ed64]/40 focus:border-[#00ed64] transition"
                 />
-            </div>
-
-            <div class="flex items-center gap-2">
-                <button
-                    v-for="opt in [{ label: 'All', value: '' }, { label: 'AI', value: 'ai' }, { label: 'Manual', value: 'manual' }]"
-                    :key="opt.value"
-                    @click="typeFilter = opt.value"
-                    class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all"
-                    :class="typeFilter === opt.value
-                        ? 'bg-slate-900 text-white'
-                        : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300'"
-                >{{ opt.label }}</button>
             </div>
 
             <span class="ml-auto text-xs text-slate-400 font-medium">
@@ -319,14 +278,11 @@ function avatarColor(name) {
                             </td>
                             <!-- Type -->
                             <td class="px-5 py-4">
-                                <span
-                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold"
-                                    :class="it.is_ai_generated ? 'bg-violet-100 text-violet-700' : 'bg-slate-100 text-slate-600'"
-                                >
-                                    <svg v-if="it.is_ai_generated" class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-violet-100 text-violet-700">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
                                     </svg>
-                                    {{ it.is_ai_generated ? 'AI' : 'Manual' }}
+                                    AI
                                 </span>
                             </td>
                             <!-- Start time -->
@@ -405,10 +361,8 @@ function avatarColor(name) {
                                 <p class="text-xs font-bold text-slate-700 mt-1 leading-tight">{{ formatTime(detailItem.start_time) || '—' }}</p>
                                 <p class="text-xs text-slate-400 mt-0.5">Start</p>
                             </div>
-                            <div class="text-center rounded-xl p-3" :class="detailItem.is_ai_generated ? 'bg-violet-50' : 'bg-slate-50'">
-                                <p class="text-xs font-bold mt-1" :class="detailItem.is_ai_generated ? 'text-violet-700' : 'text-slate-600'">
-                                    {{ detailItem.is_ai_generated ? 'AI' : 'Manual' }}
-                                </p>
+                            <div class="text-center rounded-xl p-3 bg-violet-50">
+                                <p class="text-xs font-bold mt-1 text-violet-700">AI</p>
                                 <p class="text-xs text-slate-400 mt-0.5">Type</p>
                             </div>
                         </div>

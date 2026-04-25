@@ -63,6 +63,8 @@ async function submit() {
                 <div class="absolute inset-0 bg-secondary/60 backdrop-blur-sm"></div>
             </div>
 
+            <br>
+            <br>
             <div class="relative z-10 sm:mx-auto sm:w-full sm:max-w-md">
                 <div class="text-center mb-8">
                     <h2 class="text-3xl font-extrabold text-white tracking-tight">Welcome back</h2>
