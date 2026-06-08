@@ -7,15 +7,11 @@ const axiosClient = axios.create({
     withXSRFToken: true,
 })
 
-// axiosClient.interceptors.request.use(config => {
-//     config.headers.Authorization = `Bearer ${localStorage.getItem('token')}`
-// })
 
 axiosClient.interceptors.response.use(response => {
     return response;
 }, error => {
     if (error.response && error.response.status === 401) {
-        // Prevent redirect loop if the 401 is just from checking auth status globally
         if (error.config && error.config.url !== '/api/user') {
             router.push({name: 'Login'});
         }

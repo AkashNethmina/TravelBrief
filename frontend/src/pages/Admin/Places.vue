@@ -26,6 +26,8 @@ const emptyForm = () => ({
     description: '',
     distance_km: '',
     map_link: '',
+    lat: '',
+    lng: '',
     opening_times: '',
     entry_fee: '',
     dress_code: '',
@@ -119,6 +121,8 @@ function openEdit(place) {
         description:      place.description,
         distance_km:      place.distance_km,
         map_link:         place.map_link ?? '',
+        lat:              place.lat ?? '',
+        lng:              place.lng ?? '',
         opening_times:    place.opening_times ?? '',
         entry_fee:        place.entry_fee ?? '',
         dress_code:       place.dress_code ?? '',
@@ -189,6 +193,8 @@ async function savePlace() {
     fd.append('description',       form.value.description);
     fd.append('distance_km',       form.value.distance_km);
     fd.append('map_link',          form.value.map_link         || '');
+    if (form.value.lat !== '') fd.append('lat', form.value.lat);
+    if (form.value.lng !== '') fd.append('lng', form.value.lng);
     fd.append('opening_times',     form.value.opening_times     || '');
     fd.append('entry_fee',         form.value.entry_fee         || '');
     fd.append('dress_code',        form.value.dress_code        || '');
@@ -655,32 +661,68 @@ function fieldError(field) {
                             <p v-if="fieldError('description')" class="mt-1 text-xs text-red-600">{{ fieldError('description') }}</p>
                         </div>
 
-                        <!-- Google Maps Link -->
-                        <div>
-                            <label for="field-place-maplink" class="block text-xs font-semibold text-slate-600 mb-1.5">
-                                Google Maps Link <span class="text-slate-400 font-normal">(optional)</span>
-                            </label>
-                            <div class="relative">
-                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                    </svg>
-                                </span>
-                                <input
-                                    id="field-place-maplink"
-                                    v-model="form.map_link"
-                                    type="url"
-                                    placeholder="https://maps.app.goo.gl/…"
-                                    class="w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00ed64]/40 focus:border-[#00ed64] transition"
-                                    :class="fieldError('map_link') ? 'border-red-300 bg-red-50' : 'border-slate-200'"
-                                />
+                        <!-- Google Maps Link + Coordinates -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:col-span-2">
+                                <label for="field-place-maplink" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                                    Google Maps Link <span class="text-slate-400 font-normal">(optional)</span>
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        </svg>
+                                    </span>
+                                    <input
+                                        id="field-place-maplink"
+                                        v-model="form.map_link"
+                                        type="url"
+                                        placeholder="https://maps.app.goo.gl/…"
+                                        class="w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00ed64]/40 focus:border-[#00ed64] transition"
+                                        :class="fieldError('map_link') ? 'border-red-300 bg-red-50' : 'border-slate-200'"
+                                    />
+                                </div>
+                                <p v-if="fieldError('map_link')" class="mt-1 text-xs text-red-600">{{ fieldError('map_link') }}</p>
+                                <p v-if="form.map_link" class="mt-1.5 text-xs text-slate-400 flex items-center gap-1">
+                                    <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                    <a :href="form.map_link" target="_blank" rel="noopener noreferrer" class="truncate text-[#00a842] hover:underline">Open in Google Maps</a>
+                                </p>
                             </div>
-                            <p v-if="fieldError('map_link')" class="mt-1 text-xs text-red-600">{{ fieldError('map_link') }}</p>
-                            <p v-if="form.map_link" class="mt-1.5 text-xs text-slate-400 flex items-center gap-1">
-                                <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                                <a :href="form.map_link" target="_blank" rel="noopener noreferrer" class="truncate text-[#00a842] hover:underline">Open in Google Maps</a>
-                            </p>
+
+                            <!-- Latitude -->
+                            <div>
+                                <label for="field-place-lat" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                                    Latitude <span class="text-slate-400 font-normal">(for map marker)</span>
+                                </label>
+                                <input
+                                    id="field-place-lat"
+                                    v-model="form.lat"
+                                    type="number"
+                                    step="0.0000001"
+                                    placeholder="e.g. 7.2533"
+                                    class="w-full px-4 py-2.5 rounded-xl border text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00ed64]/40 focus:border-[#00ed64] transition"
+                                    :class="fieldError('lat') ? 'border-red-300 bg-red-50' : 'border-slate-200'"
+                                />
+                                <p v-if="fieldError('lat')" class="mt-1 text-xs text-red-600">{{ fieldError('lat') }}</p>
+                            </div>
+
+                            <!-- Longitude -->
+                            <div>
+                                <label for="field-place-lng" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                                    Longitude <span class="text-slate-400 font-normal">(for map marker)</span>
+                                </label>
+                                <input
+                                    id="field-place-lng"
+                                    v-model="form.lng"
+                                    type="number"
+                                    step="0.0000001"
+                                    placeholder="e.g. 80.4464"
+                                    class="w-full px-4 py-2.5 rounded-xl border text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00ed64]/40 focus:border-[#00ed64] transition"
+                                    :class="fieldError('lng') ? 'border-red-300 bg-red-50' : 'border-slate-200'"
+                                />
+                                <p v-if="fieldError('lng')" class="mt-1 text-xs text-red-600">{{ fieldError('lng') }}</p>
+                            </div>
                         </div>
 
                         <!-- Divider: Optional Details -->

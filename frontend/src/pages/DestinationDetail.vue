@@ -3,6 +3,7 @@ import GuestLayout from '@/Layouts/GuestLayout.vue';
 import { ref, computed, onMounted } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import axiosClient from '@/axios';
+import { useSeo } from '@/composables/useSeo';
 
 const route = useRoute();
 const place   = ref(null);
@@ -18,6 +19,20 @@ onMounted(async () => {
     try {
         const res = await axiosClient.get(`/api/destinations/${route.params.slug}`);
         place.value = res.data;
+
+        // ── Dynamic SEO — set after real data is available ────────────────────
+        const p    = res.data;
+        const cat  = p.category?.category_name ?? '';
+        const desc = p.description
+            ? p.description.slice(0, 155).replace(/\n/g, ' ').trimEnd() + '…'
+            : `Visit ${p.name} — a ${cat} attraction near Hatharaliyadda, Sri Lanka.`;
+
+        useSeo({
+            title:       p.name,
+            description: desc,
+            image:       p.thumbnail_url ?? undefined,
+            canonical:   `${window.location.origin}/destinations/${p.slug}`,
+        });
     } catch (e) {
         error.value = e.response?.status === 404
             ? 'Destination not found.'
