@@ -17,6 +17,8 @@ class Place extends Model
         'description',
         'distance_km',
         'map_link',
+        'lat',
+        'lng',
         'opening_times',
         'entry_fee',
         'dress_code',
@@ -30,6 +32,8 @@ class Place extends Model
 
     protected $casts = [
         'distance_km' => 'decimal:2',
+        'lat'         => 'decimal:7',
+        'lng'         => 'decimal:7',
     ];
 
     protected static function booted(): void
@@ -56,9 +60,14 @@ class Place extends Model
 
     public function getThumbnailUrlAttribute(): ?string
     {
-        return $this->thumbnail_path
-            ? Storage::disk('public')->url($this->thumbnail_path)
-            : null;
+        if (! $this->thumbnail_path) {
+            return null;
+        }
+
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('public');
+
+        return $disk->url($this->thumbnail_path);
     }
 
     public function category(): BelongsTo

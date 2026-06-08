@@ -41,7 +41,8 @@ class ItineraryAiController extends Controller
             ], 502);
         }
 
-        $response = Http::withHeaders(['Content-Type' => 'application/json'])
+        $response = Http::withoutVerifying()
+            ->withHeaders(['Content-Type' => 'application/json'])
             ->timeout(60)
             ->post("{$endpoint}?key={$apiKey}", [
                 'contents' => [
@@ -154,9 +155,9 @@ TOURIST PREFERENCES: {$preferencesText}
 SELECTED ATTRACTIONS ({$placeCount} places):
 {$placeDescriptionsBlock}
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 PLANNING INTELLIGENCE RULES — follow every rule strictly:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 
 [RULE 1 — OPENING TIMES ARE ABSOLUTE]
 Never schedule an arrival before a place opens or after it closes.
@@ -216,9 +217,9 @@ Write all highlights and tips as a knowledgeable local friend would speak —
 warm, enthusiastic, and practical. Avoid generic travel-writing clichés.
 Use specific local details where possible.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 OUTPUT FORMAT — CRITICAL
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 
 Respond ONLY with a single valid JSON object.
 No markdown. No code fences. No explanation. No preamble.
