@@ -4,19 +4,22 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import axiosClient from '@/axios';
 
 const GOOGLE_API_KEY = import.meta.env.VITE_GOOGLE_MAP_API;
-const CENTER = { lat: 7.3303, lng: 80.4788 };
+const CENTER = {
+    lat: 7.318083,
+    lng: 80.464250
+};
 
-// ── API-fetched destinations ───────────────────────────────────────────────────
+
+// API fetched destinations
 const destinations     = ref([]);
 const destinationsLoading = ref(true);
 const destinationsError   = ref(null);
 
-// Only places that have coordinates can be placed on the map
 const mappablePlaces = computed(() =>
   destinations.value.filter(d => d.lat != null && d.lng != null)
 );
 
-// ── POIs (static — infrastructure doesn't change via admin) ───────────────────
+// static infrastructure 
 const pois = [
   { name: 'District Hospital Rambukkana', lat: 7.3108, lng: 80.3925, type: 'hospital', info: 'Nearest district hospital • Emergency services' },
   { name: 'Teaching Hospital Kandy',      lat: 7.2916, lng: 80.6337, type: 'hospital', info: 'Major referral hospital • 24 hrs emergency' },
@@ -32,7 +35,7 @@ const pois = [
   { name: 'Fuel Station – Kadugannawa',  lat: 7.2590, lng: 80.5195, type: 'fuel',     info: 'Ceylon Petroleum fuel station' },
 ];
 
-// ── Config ────────────────────────────────────────────────────────────────────
+// Config
 const catColor = {
   'Nature':           '#16a34a',
   'Nature/Adventure': '#15803d',
@@ -56,7 +59,6 @@ const poiConfig = {
   fuel:     { color: '#ca8a04', svgPath: poiSvgPaths.fuel,     label: 'Fuel Stations' },
 };
 
-// ── Map state ─────────────────────────────────────────────────────────────────
 const visibleLayers = ref({ destinations: true, hospital: true, railway: true, bus: true, fuel: true });
 
 let googleMap    = null;
@@ -64,7 +66,7 @@ let markerSets   = {};
 let infoWindow   = null;
 let radiusCircle = null;
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+
 function pinSvg(color, label) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`
     <svg xmlns="http://www.w3.org/2000/svg" width="36" height="48" viewBox="0 0 36 48">
@@ -134,7 +136,7 @@ function poiInfoContent(poi, cfg) {
   </div>`;
 }
 
-// ── Load Google Maps SDK ──────────────────────────────────────────────────────
+// Load Google Maps 
 function loadGoogleMaps() {
   return new Promise((resolve, reject) => {
     if (window.google?.maps) { resolve(); return; }
@@ -148,12 +150,10 @@ function loadGoogleMaps() {
   });
 }
 
-// ── Build map markers from fetched data ───────────────────────────────────────
 function buildDestinationMarkers() {
   if (!googleMap || !window.google?.maps) return;
   const G = window.google.maps;
 
-  // Clear any previously placed destination markers
   (markerSets.destinations ?? []).forEach(m => m.setMap(null));
 
   markerSets.destinations = mappablePlaces.value.map((d, i) => {
@@ -172,7 +172,7 @@ function buildDestinationMarkers() {
   });
 }
 
-// ── Build full map ────────────────────────────────────────────────────────────
+
 async function initMap() {
   await loadGoogleMaps();
   const G = window.google.maps;
@@ -204,7 +204,7 @@ async function initMap() {
     fillOpacity: 0.05,
   });
 
-  // Centre pin (Hatharaliyadda)
+  // Centre pin
   new G.Marker({
     map: googleMap,
     position: CENTER,
@@ -225,10 +225,9 @@ async function initMap() {
     infoWindow.open(googleMap);
   });
 
-  // ── Destination markers (from API) ────────────────────────────────────────
+  // Destination markers
   buildDestinationMarkers();
 
-  // ── POI markers (static) ──────────────────────────────────────────────────
   ['hospital', 'railway', 'bus', 'fuel'].forEach(type => {
     const cfg = poiConfig[type];
     markerSets[type] = pois.filter(p => p.type === type).map(poi => {
@@ -247,14 +246,14 @@ async function initMap() {
   });
 }
 
-// ── Toggle layers ─────────────────────────────────────────────────────────────
+// Toggle
 function toggleLayer(key) {
   visibleLayers.value[key] = !visibleLayers.value[key];
   const show = visibleLayers.value[key];
   (markerSets[key] ?? []).forEach(m => m.setMap(show ? googleMap : null));
 }
 
-// ── Lifecycle ─────────────────────────────────────────────────────────────────
+
 onMounted(async () => {
   try {
     const res = await axiosClient.get('/api/destinations');
@@ -265,7 +264,6 @@ onMounted(async () => {
     destinationsLoading.value = false;
   }
 
-  // Init map after data is fetched (markers need the destinations array)
   await initMap();
 });
 
